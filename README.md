@@ -143,6 +143,3 @@ GitHub Actions workflow at [.github/workflows/ci.yml](.github/workflows/ci.yml) 
 
 ---
 
-## API Documentation
-
-See [docs/API.md](docs/API.md) for the full endpoint reference.
