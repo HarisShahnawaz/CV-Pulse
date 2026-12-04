@@ -1,19 +1,39 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
+import { Dashboard } from './pages/Dashboard';
+import { Directory } from './pages/Directory';
+import { Drafts } from './pages/Drafts';
+import { Login } from './pages/Login';
+import { MyCVs } from './pages/MyCVs';
+import { Profile } from './pages/Profile';
+import { Sent } from './pages/Sent';
+import { Settings } from './pages/Settings';
 
-function App() {
-  const [count, setCount] = useState(0)
-
+export function App() {
   return (
-    <>
-      <h1 class="text-3xl font-bold underline">
-        Hello world!
-      </h1>
-    </>
-  )
+    <BrowserRouter>
+      <Routes>
+        <Route element={<PublicOnlyRoute />}>
+          <Route path="/login" element={<Login />} />
+        </Route>
+
+        <Route element={<ProtectedRoute />}>
+          <Route element={<Layout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/cvs" element={<MyCVs />} />
+            <Route path="/directory" element={<Directory />} />
+            <Route path="/drafts" element={<Drafts />} />
+            <Route path="/sent" element={<Sent />} />
+            <Route path="/settings" element={<Settings />} />
+          </Route>
+        </Route>
+
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
 
-export default App
+export default App;

@@ -1,0 +1,83 @@
+{
+  "roles": {
+    "MERN Stack Developer": {
+      "core": ["mongodb", "express", "react", "node.js", "javascript"],
+      "supporting": ["typescript", "redux", "zustand", "tailwind css", "rest api", "jwt", "mongoose", "next.js", "git", "docker"]
+    },
+    "Frontend Developer": {
+      "core": ["html", "css", "javascript", "react", "tailwind css"],
+      "supporting": ["typescript", "next.js", "redux", "vite", "responsive design", "git", "jest", "accessibility", "figma"]
+    },
+    "Backend Developer": {
+      "core": ["node.js", "express", "rest api", "sql", "mongodb"],
+      "supporting": ["postgresql", "redis", "docker", "typescript", "jwt", "microservices", "python", "java", "git", "testing"]
+    },
+    "Full Stack Developer": {
+      "core": ["javascript", "react", "node.js", "sql", "mongodb"],
+      "supporting": ["typescript", "express", "next.js", "postgresql", "docker", "git", "tailwind css", "rest api", "ci/cd"]
+    },
+    "Software Engineer (Fresher)": {
+      "core": ["data structures", "algorithms", "oop", "git", "sql"],
+      "supporting": ["javascript", "python", "java", "c++", "react", "node.js", "rest api", "problem solving", "linux"]
+    },
+    "QA / SQA Engineer": {
+      "core": ["manual testing", "test cases", "bug reporting", "selenium", "api testing"],
+      "supporting": ["postman", "cypress", "playwright", "jira", "sql", "automation testing", "regression testing", "git", "agile"]
+    },
+    "Data Analyst": {
+      "core": ["sql", "python", "excel", "power bi", "data visualization"],
+      "supporting": ["pandas", "numpy", "tableau", "statistics", "data cleaning", "matplotlib", "etl", "r"]
+    },
+    "Mobile App Developer": {
+      "core": ["react native", "flutter", "dart", "javascript", "mobile ui"],
+      "supporting": ["firebase", "rest api", "android", "ios", "typescript", "redux", "git", "state management"]
+    },
+    "DevOps Engineer": {
+      "core": ["linux", "docker", "ci/cd", "aws", "git"],
+      "supporting": ["kubernetes", "terraform", "github actions", "nginx", "bash", "monitoring", "ansible", "cloud"]
+    },
+    "UI/UX Designer": {
+      "core": ["figma", "wireframing", "prototyping", "user research", "design systems"],
+      "supporting": ["ui design", "ux design", "adobe xd", "responsive design", "usability testing", "accessibility"]
+    }
+  },
+  "aliases": {
+    "reactjs": "react",
+    "react.js": "react",
+    "nodejs": "node.js",
+    "node": "node.js",
+    "expressjs": "express",
+    "express.js": "express",
+    "js": "javascript",
+    "es6": "javascript",
+    "ts": "typescript",
+    "nextjs": "next.js",
+    "tailwind": "tailwind css",
+    "tailwindcss": "tailwind css",
+    "mongo": "mongodb",
+    "mongodb atlas": "mongodb",
+    "postgres": "postgresql",
+    "mysql": "sql",
+    "mssql": "sql",
+    "sqlite": "sql",
+    "restful api": "rest api",
+    "rest apis": "rest api",
+    "restful apis": "rest api",
+    "dsa": "data structures",
+    "data structures and algorithms": "data structures",
+    "object oriented programming": "oop",
+    "object-oriented programming": "oop",
+    "powerbi": "power bi",
+    "ms excel": "excel",
+    "microsoft excel": "excel",
+    "sqa": "manual testing",
+    "software testing": "manual testing",
+    "qa": "manual testing",
+    "github": "git",
+    "gitlab": "git",
+    "react-native": "react native",
+    "cicd": "ci/cd",
+    "ci cd": "ci/cd",
+    "amazon web services": "aws"
+  }
+}
