@@ -68,10 +68,12 @@ export function ScoreRing({ score = 0, size = 164 }) {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-4xl font-bold tracking-tight text-slate-900 tabular-nums">
+          <span className="text-4xl font-bold tracking-tight text-slate-900 dark:text-slate-100 tabular-nums">
             {clamped}
           </span>
-          <span className="text-xs font-medium text-slate-500">out of 100</span>
+          <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            out of 100
+          </span>
         </div>
       </div>
 

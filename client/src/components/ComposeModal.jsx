@@ -151,10 +151,10 @@ function ComposeEditor({
       : null;
 
   return (
-    <div className="fixed bottom-0 right-0 sm:right-6 z-50 w-full sm:w-[540px] max-w-full bg-white rounded-t-2xl border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
-      <div className="bg-[#F2F6FC] px-4 py-3 flex items-center justify-between border-b border-slate-200/80">
+    <div className="fixed bottom-0 right-0 sm:right-6 z-50 w-full sm:w-[540px] max-w-full bg-white dark:bg-slate-900 rounded-t-2xl border border-slate-200 dark:border-slate-700 shadow-2xl flex flex-col overflow-hidden">
+      <div className="bg-[#F2F6FC] dark:bg-slate-800 px-4 py-3 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-700">
         <div className="flex items-center gap-2 min-w-0">
-          <span className="text-sm font-semibold text-slate-900 truncate">
+          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
             {draft.contactId?.companyName || 'New Application'}
           </span>
           {totalCount > 1 && (

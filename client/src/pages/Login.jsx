@@ -30,26 +30,26 @@ export function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-3xl border border-slate-200/90 shadow-sm p-8 sm:p-10">
+    <div className="min-h-screen bg-[#F6F8FC] dark:bg-slate-950 flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm p-8 sm:p-10">
         <div className="flex items-center gap-3 mb-6">
           <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
             <Sparkles className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+            <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
               CV-Pulse
             </h1>
-            <p className="text-xs font-medium text-blue-600">
+            <p className="text-xs font-medium text-blue-600 dark:text-blue-400">
               Score your CV. Apply in one click.
             </p>
           </div>
         </div>
 
-        <h2 className="text-2xl font-semibold text-slate-900 mb-2">
+        <h2 className="text-2xl font-semibold text-slate-900 dark:text-slate-100 mb-2">
           Sign in to your workspace
         </h2>
-        <p className="text-sm text-slate-600 mb-7 leading-relaxed">
+        <p className="text-sm text-slate-600 dark:text-slate-400 mb-7 leading-relaxed">
           Built for Pakistani freshers and experienced job seekers to evaluate
           CV readiness and apply cleanly from your own Gmail.
         </p>

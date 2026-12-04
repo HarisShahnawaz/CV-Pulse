@@ -23,8 +23,8 @@ export function ScoreBreakdown({ report }) {
 
   return (
     <div className="space-y-6">
-      <section className="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6">
-        <h2 className="text-sm font-semibold text-slate-900 mb-4">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6">
+        <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-4">
           Category Breakdown
         </h2>
         <div className="space-y-4">
@@ -34,14 +34,14 @@ export function ScoreBreakdown({ report }) {
             return (
               <div key={item.category}>
                 <div className="flex items-baseline justify-between gap-2 mb-1.5">
-                  <span className="text-sm font-medium text-slate-800">
+                  <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
                     {item.category}
                   </span>
-                  <span className="text-xs font-semibold tabular-nums text-slate-700">
+                  <span className="text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300">
                     {item.score} / {item.max}
                   </span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${barColor(
                       ratio

@@ -33,12 +33,12 @@ export function Layout() {
   }, [setCounts]);
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-[#F6F8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
       <Topbar />
       <div className="flex flex-1 min-h-0">
         <Sidebar />
         <main className="flex-1 min-w-0 pr-0 sm:pr-4 pb-4">
-          <div className="h-full bg-white sm:rounded-2xl border border-slate-200/80 shadow-xs overflow-auto">
+          <div className="h-full bg-white dark:bg-slate-900 sm:rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-auto">
             <Outlet />
           </div>
         </main>

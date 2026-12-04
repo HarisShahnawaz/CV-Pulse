@@ -2,7 +2,16 @@ import { create } from 'zustand';
 
 let toastCounter = 0;
 
+function getInitialDarkMode() {
+  if (typeof window === 'undefined') return false;
+  const saved = window.localStorage.getItem('cvp_theme');
+  const isDark = saved === 'dark';
+  document.documentElement.classList.toggle('dark', isDark);
+  return isDark;
+}
+
 export const useUiStore = create((set) => ({
+  darkMode: getInitialDarkMode(),
   sidebarOpen: false,
   searchQuery: '',
   toasts: [],
@@ -11,6 +20,16 @@ export const useUiStore = create((set) => ({
   composeQueue: [],
   composeIndex: 0,
   isComposeOpen: false,
+
+  toggleDarkMode: () =>
+    set((state) => {
+      const next = !state.darkMode;
+      if (typeof window !== 'undefined') {
+        window.localStorage.setItem('cvp_theme', next ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark', next);
+      }
+      return { darkMode: next };
+    }),
 
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),

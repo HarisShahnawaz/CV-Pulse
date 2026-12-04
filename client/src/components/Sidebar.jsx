@@ -59,16 +59,16 @@ export function Sidebar() {
       )}
 
       <aside
-        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-[#F6F8FC] flex flex-col px-3 py-4 transition-transform duration-200 ease-out lg:translate-x-0 ${
+        className={`fixed lg:static inset-y-0 left-0 z-40 w-64 shrink-0 bg-[#F6F8FC] dark:bg-slate-950 flex flex-col px-3 py-4 transition-transform duration-200 ease-out lg:translate-x-0 ${
           sidebarOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full'
         }`}
       >
         <div className="flex items-center justify-between px-2 mb-4 lg:hidden">
-          <span className="font-semibold text-slate-900">CV-Pulse</span>
+          <span className="font-semibold text-slate-900 dark:text-slate-100">CV-Pulse</span>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200/70"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800"
             aria-label="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -78,7 +78,7 @@ export function Sidebar() {
         <button
           type="button"
           onClick={handleComposeClick}
-          className="flex items-center gap-3 w-fit px-5 py-3.5 mb-5 rounded-2xl bg-[#C2E7FF] hover:bg-[#b2dcfa] hover:shadow-md text-[#001D35] font-medium text-sm transition cursor-pointer shadow-sm"
+          className="flex items-center gap-3 w-fit px-5 py-3.5 mb-5 rounded-2xl bg-[#C2E7FF] hover:bg-[#b2dcfa] dark:bg-blue-600 dark:hover:bg-blue-500 hover:shadow-md text-[#001D35] dark:text-white font-medium text-sm transition cursor-pointer shadow-sm"
         >
           <Pencil className="w-4 h-4" />
           <span>Compose</span>
@@ -98,8 +98,8 @@ export function Sidebar() {
                 className={({ isActive }) =>
                   `flex items-center justify-between px-4 py-2.5 rounded-full text-sm transition ${
                     isActive
-                      ? 'bg-[#D3E3FD] text-[#041E49] font-semibold'
-                      : 'text-slate-700 hover:bg-slate-200/60 font-medium'
+                      ? 'bg-[#D3E3FD] dark:bg-blue-950 text-[#041E49] dark:text-blue-200 font-semibold'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 font-medium'
                   }`
                 }
               >
@@ -108,7 +108,7 @@ export function Sidebar() {
                   <span>{item.label}</span>
                 </span>
                 {typeof badgeCount === 'number' && (
-                  <span className="text-xs tabular-nums text-slate-500">
+                  <span className="text-xs tabular-nums text-slate-500 dark:text-slate-400">
                     {badgeCount}
                   </span>
                 )}
@@ -117,7 +117,7 @@ export function Sidebar() {
           })}
         </nav>
 
-        <div className="px-4 pt-4 mt-4 border-t border-slate-200/80 text-xs text-slate-500">
+        <div className="px-4 pt-4 mt-4 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
           Score your CV. Apply in one click.
         </div>
       </aside>

@@ -5,8 +5,10 @@ import {
   LogOut,
   Mail,
   Menu,
+  Moon,
   Search,
   Sparkles,
+  Sun,
   User,
 } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
@@ -15,6 +17,8 @@ import { useUiStore } from '../store/uiStore';
 export function Topbar() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
+  const darkMode = useUiStore((s) => s.darkMode);
+  const toggleDarkMode = useUiStore((s) => s.toggleDarkMode);
   const toggleSidebar = useUiStore((s) => s.toggleSidebar);
   const searchQuery = useUiStore((s) => s.searchQuery);
   const setSearchQuery = useUiStore((s) => s.setSearchQuery);
@@ -41,12 +45,12 @@ export function Topbar() {
     .toUpperCase();
 
   return (
-    <header className="h-16 bg-[#F6F8FC] px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0">
+    <header className="h-16 bg-[#F6F8FC] dark:bg-slate-950 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0">
       <div className="flex items-center gap-2.5 min-w-0">
         <button
           type="button"
           onClick={toggleSidebar}
-          className="p-2 rounded-full text-slate-600 hover:bg-slate-200/70 lg:hidden"
+          className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 lg:hidden"
           aria-label="Open navigation menu"
         >
           <Menu className="w-5 h-5" />
@@ -59,7 +63,7 @@ export function Topbar() {
           <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
             <Sparkles className="w-5 h-5" />
           </div>
-          <span className="text-lg font-semibold tracking-tight text-slate-900">
+          <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
             CV-Pulse
           </span>
         </Link>
@@ -67,24 +71,34 @@ export function Topbar() {
 
       <div className="flex-1 max-w-2xl hidden sm:block">
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search companies, roles, or sent applications..."
-            className="w-full h-11 pl-11 pr-4 rounded-full bg-[#EAF1FB] focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:shadow-sm text-sm text-slate-800 placeholder:text-slate-500 transition"
+            className="w-full h-11 pl-11 pr-4 rounded-full bg-[#EAF1FB] dark:bg-slate-900 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:shadow-sm text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 transition"
           />
         </div>
       </div>
 
       <div className="flex items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          onClick={toggleDarkMode}
+          className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer"
+          aria-label="Toggle dark mode"
+          title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+        >
+          {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        </button>
+
         <Link
           to="/settings"
           className={`hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
             gmailConnected
-              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
-              : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+              ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100'
+              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
           }`}
           title={
             gmailConnected
