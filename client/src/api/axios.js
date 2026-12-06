@@ -14,6 +14,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const message =
+      error.response?.data?.message ||
       error.response?.data?.error ||
       (error.code === 'ERR_NETWORK'
         ? 'Cannot reach the API server. Make sure the backend is running on port 5000.'

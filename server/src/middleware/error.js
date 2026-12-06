@@ -36,6 +36,7 @@ export function errorHandler(err, _req, res, _next) {
   }
 
   return res.status(statusCode).json({
+    message,
     error: message,
     code: err.code || 'INTERNAL_ERROR',
   });

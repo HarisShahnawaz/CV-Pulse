@@ -5,6 +5,7 @@ import {
   isBounceErrorMessage,
   isWithinCooldown,
   todayUtcKey,
+  validateRecipientMx,
 } from '../src/services/sendGuards.js';
 
 describe('send guard rules', () => {
@@ -126,5 +127,59 @@ describe('send guard rules', () => {
       now,
     });
     expect(quota.remaining).toBe(13);
+  });
+
+  it('passes when MX records exist', async () => {
+    const resolver = {
+      resolveMx: async () => [{ exchange: 'mx.systemsltd.com', priority: 10 }],
+      resolve4: async () => [],
+      resolve6: async () => [],
+    };
+    const res = await validateRecipientMx('hr@systemsltd.com', resolver);
+    expect(res).toHaveLength(1);
+  });
+
+  it('falls back to A/AAAA when MX returns ENODATA', async () => {
+    const resolver = {
+      resolveMx: async () => {
+        throw Object.assign(new Error('queryMx ENODATA'), { code: 'ENODATA' });
+      },
+      resolve4: async () => ['93.184.216.34'],
+      resolve6: async () => [],
+    };
+    const res = await validateRecipientMx('hr@ajaia.com', resolver);
+    expect(res).toEqual(['93.184.216.34']);
+  });
+
+  it('blocks on definitive NXDOMAIN (ENOTFOUND on both MX and A)', async () => {
+    const resolver = {
+      resolveMx: async () => {
+        throw Object.assign(new Error('ENOTFOUND'), { code: 'ENOTFOUND' });
+      },
+      resolve4: async () => {
+        throw Object.assign(new Error('ENOTFOUND'), { code: 'ENOTFOUND' });
+      },
+      resolve6: async () => {
+        throw Object.assign(new Error('ENOTFOUND'), { code: 'ENOTFOUND' });
+      },
+    };
+    await expect(
+      validateRecipientMx('hr@nonexistent-domain-xyz.com', resolver)
+    ).rejects.toThrow(/NXDOMAIN/);
+  });
+
+  it('does not block on ETIMEOUT, ECONNREFUSED, or SERVFAIL', async () => {
+    for (const code of ['ETIMEOUT', 'ECONNREFUSED', 'ESERVFAIL']) {
+      const resolver = {
+        resolveMx: async () => {
+          throw Object.assign(new Error(code), { code });
+        },
+        resolve4: async () => [],
+        resolve6: async () => [],
+      };
+      await expect(
+        validateRecipientMx('hr@systemsltd.com', resolver)
+      ).resolves.toEqual([]);
+    }
   });
 });

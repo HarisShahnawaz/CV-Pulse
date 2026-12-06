@@ -1,9 +1,16 @@
-import dns from 'node:dns/promises';
+import { Resolver } from 'node:dns/promises';
 import { z } from 'zod';
 import { AppError } from '../middleware/error.js';
 
 const COOLDOWN_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const PUBLIC_DNS_SERVERS = ['8.8.8.8', '1.1.1.1'];
+
+function createPublicResolver() {
+  const resolver = new Resolver({ timeout: 4000, tries: 2 });
+  resolver.setServers(PUBLIC_DNS_SERVERS);
+  return resolver;
+}
 
 export function todayUtcKey(date = new Date()) {
   return date.toISOString().slice(0, 10);
@@ -37,7 +44,7 @@ export function isBounceErrorMessage(message) {
   );
 }
 
-export async function validateRecipientMx(email) {
+export async function validateRecipientMx(email, resolver = createPublicResolver()) {
   const parsed = z.string().trim().email().safeParse(email);
   if (!parsed.success) {
     throw new AppError(400, 'Recipient email address is invalid.', 'INVALID_EMAIL');
@@ -48,27 +55,57 @@ export async function validateRecipientMx(email) {
     throw new AppError(400, 'Recipient email domain is missing.', 'INVALID_EMAIL');
   }
 
+  let mxCode = null;
   try {
-    const records = await dns.resolveMx(domain);
+    const records = await resolver.resolveMx(domain);
     const validRecords = (records || []).filter(
       (rec) => rec.exchange && rec.exchange !== '.'
     );
-    if (validRecords.length === 0) {
-      throw new AppError(
-        400,
-        `No valid mail server (MX record) found for "${domain}".`,
-        'NO_MX_RECORD'
-      );
+    if (validRecords.length > 0) {
+      return validRecords;
     }
-    return validRecords;
+    mxCode = 'ENODATA';
   } catch (err) {
-    if (err instanceof AppError) throw err;
+    mxCode = err?.code || 'UNKNOWN';
+    console.error(`[mx] domain=${domain} code=${mxCode}`);
+
+    if (mxCode !== 'ENODATA' && mxCode !== 'ENOTFOUND') {
+      console.warn(
+        `[mx] allowing send despite transient MX lookup error for ${domain} (${mxCode})`
+      );
+      return [];
+    }
+  }
+
+  const [v4Res, v6Res] = await Promise.allSettled([
+    resolver.resolve4(domain),
+    resolver.resolve6(domain),
+  ]);
+
+  const v4Records = v4Res.status === 'fulfilled' ? v4Res.value || [] : [];
+  const v6Records = v6Res.status === 'fulfilled' ? v6Res.value || [] : [];
+
+  if (v4Records.length > 0 || v6Records.length > 0) {
+    return [...v4Records, ...v6Records];
+  }
+
+  const a4Code = v4Res.status === 'rejected' ? v4Res.reason?.code || 'UNKNOWN' : 'ENODATA';
+  const a6Code = v6Res.status === 'rejected' ? v6Res.reason?.code || 'UNKNOWN' : 'ENODATA';
+  console.error(`[mx] domain=${domain} code=${a4Code}`);
+
+  // Block only on definitive NXDOMAIN (ENOTFOUND on both MX and A)
+  if (mxCode === 'ENOTFOUND' && a4Code === 'ENOTFOUND') {
     throw new AppError(
       400,
-      `Recipient domain "${domain}" cannot receive email (MX lookup failed).`,
-      'MX_LOOKUP_FAILED'
+      `Recipient domain "${domain}" does not exist (NXDOMAIN).`,
+      'NXDOMAIN'
     );
   }
+
+  console.warn(
+    `[mx] allowing send for ${domain} (mx=${mxCode}, a=${a4Code}, aaaa=${a6Code})`
+  );
+  return [];
 }
 
 export function checkSendPreconditions({

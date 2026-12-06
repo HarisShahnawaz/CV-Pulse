@@ -22,8 +22,14 @@ const envSchema = z.object({
   AI_PROVIDER: z.enum(['gemini', 'groq']).default('gemini'),
   GEMINI_API_KEY: z.string().optional().default(''),
   GROQ_API_KEY: z.string().optional().default(''),
-  GEMINI_MODEL: z.string().optional().default('gemini-2.5-flash'),
-  GROQ_MODEL: z.string().optional().default('llama-3.3-70b-versatile'),
+  GEMINI_MODEL: z
+    .string()
+    .transform((v) => v.trim() || 'gemini-2.5-flash')
+    .default('gemini-2.5-flash'),
+  GROQ_MODEL: z
+    .string()
+    .transform((v) => v.trim() || 'llama-3.3-70b-versatile')
+    .default('llama-3.3-70b-versatile'),
   ADMIN_EMAILS: z.string().optional().default(''),
 });
 
