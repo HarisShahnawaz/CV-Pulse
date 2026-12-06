@@ -1,0 +1,98 @@
+import { useEffect, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { Chip } from './Chip';
+
+function getScoreMeta(score) {
+  if (score >= 75) {
+    return { stroke: '#2DD4BF', variant: 'teal', label: 'Strong match' };
+  }
+  if (score >= 50) {
+    return { stroke: '#FBBF24', variant: 'warning', label: 'Good foundation' };
+  }
+  return { stroke: '#F87171', variant: 'danger', label: 'Needs work' };
+}
+
+export function ScoreRing({ score = 0, size = 168 }) {
+  const target = Math.max(0, Math.min(100, Math.round(score)));
+  const prefersReduced = useReducedMotion();
+  const [animatedScore, setAnimatedScore] = useState(0);
+
+  useEffect(() => {
+    if (prefersReduced) return undefined;
+
+    let frame;
+    const duration = 1200;
+    const start = performance.now();
+
+    function step(now) {
+      const elapsed = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - elapsed, 3);
+      setAnimatedScore(Math.round(eased * target));
+      if (elapsed < 1) {
+        frame = requestAnimationFrame(step);
+      }
+    }
+
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target, prefersReduced]);
+
+  const displayScore = prefersReduced ? target : animatedScore;
+
+  const strokeWidth = 12;
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (displayScore / 100) * circumference;
+  const meta = getScoreMeta(target);
+
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative" style={{ width: size, height: size }}>
+        <svg
+          width={size}
+          height={size}
+          viewBox={`0 0 ${size} ${size}`}
+          className="-rotate-90"
+          role="img"
+          aria-label={`CV readiness score: ${target} out of 100`}
+        >
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke="var(--border)"
+            strokeWidth={strokeWidth}
+          />
+          <circle
+            cx={size / 2}
+            cy={size / 2}
+            r={radius}
+            fill="none"
+            stroke={meta.stroke}
+            strokeWidth={strokeWidth}
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            style={{
+              filter:
+                target >= 75
+                  ? 'drop-shadow(0 0 8px rgba(45, 212, 191, 0.35))'
+                  : undefined,
+            }}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-4xl font-bold font-display tracking-tight text-text tabular-nums">
+            {displayScore}
+          </span>
+          <span className="text-xs font-medium text-muted">out of 100</span>
+        </div>
+      </div>
+
+      <Chip variant={meta.variant} className="mt-3">
+        {meta.label}
+      </Chip>
+    </div>
+  );
+}

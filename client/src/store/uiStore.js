@@ -1,11 +1,27 @@
+import { toast } from 'sonner';
 import { create } from 'zustand';
 
-let toastCounter = 0;
-
 function getInitialDarkMode() {
-  if (typeof window === 'undefined') return false;
-  const saved = window.localStorage.getItem('cvp_theme');
-  const isDark = saved === 'dark';
+  if (typeof window === 'undefined') return true;
+  let saved;
+  try {
+    saved = window.localStorage.getItem('cvp_theme');
+  } catch {
+    saved = null;
+  }
+
+  let isDark = true;
+  if (saved === 'light') {
+    isDark = false;
+  } else if (saved === 'dark') {
+    isDark = true;
+  } else if (
+    window.matchMedia &&
+    window.matchMedia('(prefers-color-scheme: light)').matches
+  ) {
+    isDark = false;
+  }
+
   document.documentElement.classList.toggle('dark', isDark);
   return isDark;
 }
@@ -13,8 +29,8 @@ function getInitialDarkMode() {
 export const useUiStore = create((set) => ({
   darkMode: getInitialDarkMode(),
   sidebarOpen: false,
+  sidebarCollapsed: false,
   searchQuery: '',
-  toasts: [],
   counts: { cvs: 0, directory: 0, drafts: 0, sent: 0 },
 
   composeQueue: [],
@@ -25,7 +41,11 @@ export const useUiStore = create((set) => ({
     set((state) => {
       const next = !state.darkMode;
       if (typeof window !== 'undefined') {
-        window.localStorage.setItem('cvp_theme', next ? 'dark' : 'light');
+        try {
+          window.localStorage.setItem('cvp_theme', next ? 'dark' : 'light');
+        } catch {
+          // Ignore storage errors in restricted environments
+        }
         document.documentElement.classList.toggle('dark', next);
       }
       return { darkMode: next };
@@ -33,6 +53,8 @@ export const useUiStore = create((set) => ({
 
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+  toggleSidebarCollapsed: () =>
+    set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
   setSearchQuery: (searchQuery) => set({ searchQuery }),
   setCounts: (partial) =>
     set((state) => ({ counts: { ...state.counts, ...partial } })),
@@ -82,19 +104,13 @@ export const useUiStore = create((set) => ({
     }),
 
   addToast: ({ type = 'info', message }) => {
-    const id = ++toastCounter;
-    set((state) => ({
-      toasts: [...state.toasts, { id, type, message }],
-    }));
-    setTimeout(() => {
-      set((state) => ({
-        toasts: state.toasts.filter((t) => t.id !== id),
-      }));
-    }, 4000);
+    if (!message) return;
+    if (type === 'success') {
+      toast.success(message);
+    } else if (type === 'error') {
+      toast.error(message);
+    } else {
+      toast(message);
+    }
   },
-
-  removeToast: (id) =>
-    set((state) => ({
-      toasts: state.toasts.filter((t) => t.id !== id),
-    })),
 }));

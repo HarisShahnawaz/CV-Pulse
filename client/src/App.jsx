@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
 import { Dashboard } from './pages/Dashboard';
@@ -7,6 +7,7 @@ import { Drafts } from './pages/Drafts';
 import { Landing } from './pages/Landing';
 import { Login } from './pages/Login';
 import { MyCVs } from './pages/MyCVs';
+import { NotFound } from './pages/NotFound';
 import { Profile } from './pages/Profile';
 import { Sent } from './pages/Sent';
 import { Settings } from './pages/Settings';
@@ -32,7 +33,7 @@ export function App() {
           </Route>
         </Route>
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );

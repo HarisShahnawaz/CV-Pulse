@@ -1,16 +1,19 @@
 import { useEffect } from 'react';
-import { Outlet } from 'react-router-dom';
+import { useLocation, useOutlet } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { listApplications } from '../api/applications';
 import { listContacts } from '../api/contacts';
 import { listResumes } from '../api/resumes';
 import { useUiStore } from '../store/uiStore';
 import { ComposeModal } from './ComposeModal';
+import { MobileNav } from './MobileNav';
 import { Sidebar } from './Sidebar';
-import { ToastContainer } from './Toast';
 import { Topbar } from './Topbar';
 
 export function Layout() {
   const setCounts = useUiStore((s) => s.setCounts);
+  const { pathname } = useLocation();
+  const outlet = useOutlet();
 
   useEffect(() => {
     Promise.allSettled([
@@ -33,18 +36,28 @@ export function Layout() {
   }, [setCounts]);
 
   return (
-    <div className="min-h-screen bg-[#F6F8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+    <div className="min-h-[100dvh] flex flex-col text-text">
       <Topbar />
       <div className="flex flex-1 min-h-0">
         <Sidebar />
-        <main className="flex-1 min-w-0 pr-0 sm:pr-4 pb-4">
-          <div className="h-full bg-white dark:bg-slate-900 sm:rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-auto">
-            <Outlet />
+        <main className="flex-1 min-w-0">
+          <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 pb-28 sm:pb-10">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={pathname}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: 'easeOut' }}
+              >
+                {outlet}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </main>
       </div>
+      <MobileNav />
       <ComposeModal />
-      <ToastContainer />
     </div>
   );
 }

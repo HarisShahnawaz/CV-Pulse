@@ -1,25 +1,29 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
+import { Skeleton } from './ui';
 
 function AuthLoadingSkeleton() {
   return (
-    <div className="min-h-screen bg-[#F6F8FC] dark:bg-slate-950 flex flex-col">
-      <div className="h-16 px-5 flex items-center justify-between">
-        <div className="w-32 h-7 rounded-lg bg-slate-200 dark:bg-slate-800 animate-pulse" />
-        <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
+    <div className="min-h-[100dvh] flex flex-col">
+      <div className="h-16 px-6 border-b border-border flex items-center justify-between">
+        <Skeleton className="w-32 h-7" />
+        <Skeleton className="w-9 h-9 rounded-full" />
       </div>
-      <div className="flex flex-1 px-4 pb-4 gap-4">
-        <div className="hidden lg:block w-56 space-y-3 pt-2">
-          <div className="w-32 h-11 rounded-2xl bg-slate-200 dark:bg-slate-800 animate-pulse" />
-          <div className="w-full h-9 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
-          <div className="w-full h-9 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
-          <div className="w-full h-9 rounded-full bg-slate-200 dark:bg-slate-800 animate-pulse" />
+      <div className="flex flex-1">
+        <div className="hidden lg:block w-64 border-r border-border p-4 space-y-3">
+          <Skeleton className="w-full h-10" />
+          <Skeleton className="w-full h-10" />
+          <Skeleton className="w-full h-10" />
+          <Skeleton className="w-full h-10" />
         </div>
-        <div className="flex-1 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 space-y-4">
-          <div className="w-48 h-6 rounded bg-slate-200 dark:bg-slate-800 animate-pulse" />
-          <div className="w-96 max-w-full h-4 rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
-          <div className="w-72 max-w-full h-4 rounded bg-slate-100 dark:bg-slate-800 animate-pulse" />
+        <div className="flex-1 max-w-6xl mx-auto p-6 space-y-4">
+          <Skeleton className="w-56 h-8" />
+          <Skeleton className="w-80 max-w-full h-4" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <Skeleton className="h-44" />
+            <Skeleton className="h-44 md:col-span-2" />
+          </div>
         </div>
       </div>
     </div>
