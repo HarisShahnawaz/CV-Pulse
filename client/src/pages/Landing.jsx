@@ -4,12 +4,12 @@ import {
   Building2,
   FileCheck2,
   Mail,
-  Moon,
   ShieldCheck,
   Sparkles,
-  Sun,
 } from 'lucide-react';
-import { useUiStore } from '../store/uiStore';
+import { motion } from 'motion/react';
+import { HeroVisual } from '../components/HeroVisual';
+import { Button, Card, Chip, Highlight, ThemeToggle } from '../components/ui';
 
 const STEPS = [
   {
@@ -32,99 +32,128 @@ const STEPS = [
   },
 ];
 
-export function Landing() {
-  const darkMode = useUiStore((s) => s.darkMode);
-  const toggleDarkMode = useUiStore((s) => s.toggleDarkMode);
+const STATS_STRIP = [
+  { label: 'Scoring', value: 'AI CV score 1–100' },
+  { label: 'Directory', value: 'Pakistani software houses directory' },
+  { label: 'Delivery', value: 'Send from your own Gmail' },
+];
 
+export function Landing() {
   return (
-    <div className="min-h-screen bg-[#F6F8FC] dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
-      <header className="max-w-6xl w-full mx-auto px-5 h-16 flex items-center justify-between">
+    <div className="min-h-[100dvh] flex flex-col text-text">
+      <header className="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-            <Sparkles className="w-5 h-5" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-[#042321] flex items-center justify-center shadow-[0_0_20px_rgba(20,184,166,0.25)]">
+            <Sparkles className="w-5 h-5" aria-hidden="true" />
           </div>
-          <span className="text-lg font-bold tracking-tight">CV-Pulse</span>
+          <span className="text-lg font-bold font-display tracking-tight">
+            CV-Pulse
+          </span>
         </div>
 
         <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            className="p-2 rounded-full text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800 cursor-pointer"
-            aria-label="Toggle dark mode"
-          >
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-          <Link
-            to="/login"
-            className="px-4 h-9 inline-flex items-center rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition"
-          >
-            Sign in
+          <ThemeToggle />
+          <Link to="/login">
+            <Button variant="primary" size="sm">
+              Sign in
+            </Button>
           </Link>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-5 py-12 sm:py-20 space-y-16">
-        <section className="max-w-3xl space-y-6">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900">
-            Built for Pakistani freshers &amp; tech job seekers
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight leading-tight">
-            Score your CV.{' '}
-            <span className="text-blue-600 dark:text-blue-400">
-              Apply in one click.
-            </span>
-          </h1>
-          <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
-            Stop guessing why your CV gets ignored. Get a transparent 1 to 100
-            readiness score tailored to your target role, draft truthful cover
-            letters from your CV, and send applications straight from your own
-            Gmail.
-          </p>
-          <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 px-6 h-12 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition"
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-16">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-7 space-y-6">
+            <Chip variant="teal">
+              Built for Pakistani freshers &amp; tech job seekers
+            </Chip>
+            <h1
+              className="font-bold font-display leading-[1.08] tracking-tight"
+              style={{ fontSize: 'clamp(2.25rem, 4.5vw, 3.75rem)' }}
             >
-              Get Started with Google
-              <ArrowRight className="w-4 h-4" />
-            </Link>
+              Score your CV. Apply in{' '}
+              <Highlight>one click</Highlight>.
+            </h1>
+            <p className="text-base sm:text-lg text-muted leading-relaxed max-w-xl">
+              Stop guessing why your CV gets ignored. Get a transparent 1 to 100
+              readiness score tailored to your target role, draft truthful cover
+              letters from your CV, and send applications straight from your own
+              Gmail.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link to="/login">
+                <Button variant="primary" size="lg" rightIcon={ArrowRight}>
+                  Get Started with Google
+                </Button>
+              </Link>
+            </div>
+            <p className="text-xs text-muted">
+              We only request permission to send email you explicitly click Send on.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5">
+            <HeroVisual />
           </div>
         </section>
 
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <section
+          aria-label="Key capabilities"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-3"
+        >
+          {STATS_STRIP.map((item) => (
+            <Card key={item.label} className="px-4 py-3.5">
+              <p className="text-[11px] uppercase tracking-wider text-muted font-medium">
+                {item.label}
+              </p>
+              <p className="text-sm font-semibold text-text mt-0.5">
+                {item.value}
+              </p>
+            </Card>
+          ))}
+        </section>
+
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.35 }}
+          className="grid grid-cols-1 md:grid-cols-3 gap-5"
+        >
           {STEPS.map((step) => {
             const Icon = step.icon;
             return (
-              <div
-                key={step.title}
-                className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 space-y-3 shadow-xs"
-              >
-                <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                  <Icon className="w-5 h-5" />
+              <Card key={step.title} hoverable spotlight className="p-6 space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-teal-500/12 border border-teal-500/25 text-accent-text flex items-center justify-center">
+                  <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
-                <h2 className="text-base font-semibold">{step.title}</h2>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                <h2 className="text-base font-semibold text-text">{step.title}</h2>
+                <p className="text-sm text-muted leading-relaxed">
                   {step.description}
                 </p>
-              </div>
+              </Card>
             );
           })}
-        </section>
+        </motion.section>
 
-        <section className="bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center gap-4">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <div className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            <strong className="text-slate-900 dark:text-slate-100">
-              Anti-spam &amp; privacy first:
-            </strong>{' '}
-            Every email requires an explicit Send click, respects a 15/day cap
-            and 30-day HR cooldown, uses <code>gmail.send</code> scope only, and
-            encrypts tokens with AES-256-GCM.
-          </div>
-        </section>
+        <motion.section
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.35 }}
+        >
+          <Card className="p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-success/15 border border-success/30 text-success flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <p className="text-sm text-muted leading-relaxed">
+              <strong className="text-text">Anti-spam &amp; privacy first:</strong>{' '}
+              Every email requires an explicit Send click, respects a 15/day cap
+              and 30-day HR cooldown, uses <code>gmail.send</code> scope only,
+              and encrypts tokens with AES-256-GCM.
+            </p>
+          </Card>
+        </motion.section>
       </main>
     </div>
   );

@@ -1,6 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Plus, Save, User, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { updateProfile } from '../api/profile';
+import { Button, Card, Chip, Input, Select } from '../components/ui';
+import { cn } from '../lib/cn';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
 
@@ -61,6 +64,44 @@ export function Profile() {
   const [skillInput, setSkillInput] = useState('');
   const [saving, setSaving] = useState(false);
 
+  const isDirty = useMemo(() => {
+    const uCgpa =
+      user?.education?.cgpa !== undefined && user?.education?.cgpa !== null
+        ? String(user.education.cgpa)
+        : '';
+    const uYear = user?.education?.graduationYear
+      ? String(user.education.graduationYear)
+      : '';
+    const uExp =
+      user?.experienceYears !== undefined ? String(user.experienceYears) : '0';
+
+    return (
+      name !== (user?.name || '') ||
+      targetRole !== (user?.targetRole || '') ||
+      degree !== (user?.education?.degree || '') ||
+      university !== (user?.education?.university || '') ||
+      cgpa !== uCgpa ||
+      Number(cgpaScale) !== (user?.education?.cgpaScale || 4) ||
+      graduationYear !== uYear ||
+      experienceYears !== uExp ||
+      JSON.stringify(preferredCities) !==
+        JSON.stringify(user?.preferredCities || []) ||
+      JSON.stringify(skills) !== JSON.stringify(user?.skills || [])
+    );
+  }, [
+    name,
+    targetRole,
+    degree,
+    university,
+    cgpa,
+    cgpaScale,
+    graduationYear,
+    experienceYears,
+    preferredCities,
+    skills,
+    user,
+  ]);
+
   function toggleCity(city) {
     setPreferredCities((prev) =>
       prev.includes(city) ? prev.filter((c) => c !== city) : [...prev, city]
@@ -97,7 +138,10 @@ export function Profile() {
     const parsedYear = graduationYear === '' ? undefined : Number(graduationYear);
     const parsedExp = experienceYears === '' ? 0 : Number(experienceYears);
 
-    if (parsedCgpa !== undefined && (Number.isNaN(parsedCgpa) || parsedCgpa < 0 || parsedCgpa > cgpaScale)) {
+    if (
+      parsedCgpa !== undefined &&
+      (Number.isNaN(parsedCgpa) || parsedCgpa < 0 || parsedCgpa > cgpaScale)
+    ) {
       addToast({
         type: 'error',
         message: `CGPA/marks must be between 0 and ${cgpaScale}.`,
@@ -134,321 +178,265 @@ export function Profile() {
   }
 
   return (
-    <div className="p-6 sm:p-8 max-w-4xl">
-      <div className="border-b border-slate-100 pb-5 mb-6 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-          <User className="w-5 h-5" />
+    <div className="max-w-4xl space-y-6 pb-16">
+      <div className="border-b border-border pb-5 flex items-center gap-3">
+        <div className="w-10 h-10 rounded-xl bg-teal-500/12 border border-teal-500/25 text-accent-text flex items-center justify-center shrink-0">
+          <User className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Your Profile</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-text">Your Profile</h1>
+          <p className="text-sm text-muted">
             Used to tailor your CV score, role skill match, and cover letters.
           </p>
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-7">
-        <section className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-          <div>
-            <label
-              htmlFor="profile-name"
-              className="block text-sm font-medium text-slate-700 mb-1.5"
-            >
-              Full Name
-            </label>
-            <input
-              id="profile-name"
-              type="text"
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <Card className="p-5 sm:p-6 space-y-4">
+          <h2 className="text-base font-semibold text-text">
+            Personal &amp; Experience
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              label="Full Name"
               required
               minLength={2}
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Ayesha Khan"
-              className="w-full h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
             />
-          </div>
-
-          <div>
-            <label
-              htmlFor="profile-exp"
-              className="block text-sm font-medium text-slate-700 mb-1.5"
-            >
-              Experience (Years)
-            </label>
-            <input
-              id="profile-exp"
+            <Input
+              label="Experience (Years)"
               type="number"
               min={0}
               max={50}
               step="0.5"
               value={experienceYears}
               onChange={(e) => setExperienceYears(e.target.value)}
-              className="w-full h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
+              hint="Enter 0 if you are a fresher or final-year student."
             />
-            <p className="text-xs text-slate-400 mt-1">
-              Enter 0 if you are a fresher or final-year student.
-            </p>
           </div>
-        </section>
+        </Card>
 
-        <section>
-          <label
-            htmlFor="profile-role"
-            className="block text-sm font-medium text-slate-700 mb-1.5"
-          >
-            Target Role
-          </label>
-          <input
-            id="profile-role"
-            type="text"
-            list="role-presets"
-            value={targetRole}
-            onChange={(e) => setTargetRole(e.target.value)}
-            placeholder="e.g. MERN Stack Developer"
-            className="w-full h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-          />
-          <datalist id="role-presets">
-            {ROLE_PRESETS.map((role) => (
-              <option key={role} value={role} />
-            ))}
-          </datalist>
-          <div className="flex flex-wrap gap-1.5 mt-2.5">
-            {ROLE_PRESETS.slice(0, 6).map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setTargetRole(preset)}
-                className={`px-2.5 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${
-                  targetRole === preset
-                    ? 'bg-blue-50 border-blue-300 text-blue-700'
-                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
-        </section>
-
-        <section>
-          <span className="block text-sm font-medium text-slate-700 mb-2">
-            Preferred Cities
-          </span>
-          <div className="flex flex-wrap gap-2 mb-3">
-            {CITY_PRESETS.map((city) => {
-              const active = preferredCities.includes(city);
-              return (
+        <Card className="p-5 sm:p-6 space-y-5">
+          <div>
+            <h2 className="text-base font-semibold text-text mb-3">
+              Target Role &amp; Preferred Cities
+            </h2>
+            <Input
+              label="Target Role"
+              list="role-presets"
+              value={targetRole}
+              onChange={(e) => setTargetRole(e.target.value)}
+              placeholder="e.g. MERN Stack Developer"
+            />
+            <datalist id="role-presets">
+              {ROLE_PRESETS.map((role) => (
+                <option key={role} value={role} />
+              ))}
+            </datalist>
+            <div className="flex flex-wrap gap-1.5 mt-2.5">
+              {ROLE_PRESETS.slice(0, 6).map((preset) => (
                 <button
-                  key={city}
+                  key={preset}
                   type="button"
-                  onClick={() => toggleCity(city)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
-                    active
-                      ? 'bg-[#D3E3FD] border-blue-300 text-[#041E49]'
-                      : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
-                  }`}
+                  onClick={() => setTargetRole(preset)}
+                  className={cn(
+                    'px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer',
+                    targetRole === preset
+                      ? 'bg-teal-500/15 border-teal-500/40 text-accent-text'
+                      : 'bg-surface-2 border-border text-muted hover:text-text'
+                  )}
                 >
-                  {city}
+                  {preset}
                 </button>
-              );
-            })}
-            {preferredCities
-              .filter((c) => !CITY_PRESETS.includes(c))
-              .map((city) => (
-                <span
-                  key={city}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-[#D3E3FD] border border-blue-300 text-[#041E49]"
-                >
-                  {city}
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-border space-y-3">
+            <span className="block text-xs font-medium text-muted">
+              Preferred Cities
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {CITY_PRESETS.map((city) => {
+                const active = preferredCities.includes(city);
+                return (
                   <button
+                    key={city}
                     type="button"
                     onClick={() => toggleCity(city)}
-                    aria-label={`Remove ${city}`}
+                    className={cn(
+                      'px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer',
+                      active
+                        ? 'bg-teal-500/15 border-teal-500/40 text-accent-text'
+                        : 'bg-surface border-border text-muted hover:text-text'
+                    )}
                   >
-                    <X className="w-3 h-3" />
+                    {city}
                   </button>
-                </span>
-              ))}
+                );
+              })}
+              {preferredCities
+                .filter((c) => !CITY_PRESETS.includes(c))
+                .map((city) => (
+                  <Chip key={city} variant="teal" className="py-1">
+                    <span>{city}</span>
+                    <button
+                      type="button"
+                      onClick={() => toggleCity(city)}
+                      aria-label={`Remove ${city}`}
+                      className="hover:text-text cursor-pointer"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </Chip>
+                ))}
+            </div>
+            <div className="flex gap-2 max-w-xs">
+              <Input
+                value={customCity}
+                onChange={(e) => setCustomCity(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addCustomCity();
+                  }
+                }}
+                placeholder="Add another city..."
+              />
+              <Button variant="secondary" size="sm" onClick={addCustomCity}>
+                Add
+              </Button>
+            </div>
           </div>
-          <div className="flex gap-2 max-w-xs">
-            <input
-              type="text"
-              value={customCity}
-              onChange={(e) => setCustomCity(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addCustomCity();
-                }
-              }}
-              placeholder="Add another city..."
-              className="flex-1 h-9 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-            />
-            <button
-              type="button"
-              onClick={addCustomCity}
-              className="px-3 h-9 rounded-xl border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              Add
-            </button>
-          </div>
-        </section>
+        </Card>
 
-        <section className="pt-2 border-t border-slate-100">
-          <h2 className="text-sm font-semibold text-slate-900 mb-4">
-            Education & Marks
+        <Card className="p-5 sm:p-6 space-y-4">
+          <h2 className="text-base font-semibold text-text">
+            Education &amp; Marks
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="edu-degree"
-                className="block text-sm font-medium text-slate-700 mb-1.5"
-              >
-                Degree
-              </label>
-              <input
-                id="edu-degree"
-                type="text"
-                value={degree}
-                onChange={(e) => setDegree(e.target.value)}
-                placeholder="e.g. BS Computer Science"
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="edu-uni"
-                className="block text-sm font-medium text-slate-700 mb-1.5"
-              >
-                University / Institute
-              </label>
-              <input
-                id="edu-uni"
-                type="text"
-                value={university}
-                onChange={(e) => setUniversity(e.target.value)}
-                placeholder="e.g. FAST-NUCES, Lahore"
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="edu-cgpa"
-                className="block text-sm font-medium text-slate-700 mb-1.5"
-              >
-                CGPA / Marks
-              </label>
-              <div className="flex gap-2">
-                <input
-                  id="edu-cgpa"
-                  type="number"
-                  step="0.01"
-                  min={0}
-                  max={cgpaScale}
-                  value={cgpa}
-                  onChange={(e) => setCgpa(e.target.value)}
-                  placeholder={cgpaScale === 100 ? 'e.g. 82' : 'e.g. 3.45'}
-                  className="flex-1 h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-                />
-                <select
-                  aria-label="Grade scale"
-                  value={cgpaScale}
-                  onChange={(e) => setCgpaScale(Number(e.target.value))}
-                  className="h-10 px-3 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                >
-                  <option value={4}>out of 4.0</option>
-                  <option value={5}>out of 5.0</option>
-                  <option value={100}>Percentage (%)</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="edu-year"
-                className="block text-sm font-medium text-slate-700 mb-1.5"
-              >
-                Graduation Year
-              </label>
-              <input
-                id="edu-year"
-                type="number"
-                min={1980}
-                max={2035}
-                value={graduationYear}
-                onChange={(e) => setGraduationYear(e.target.value)}
-                placeholder="e.g. 2026"
-                className="w-full h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500"
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="pt-2 border-t border-slate-100">
-          <label
-            htmlFor="profile-skills"
-            className="block text-sm font-medium text-slate-700 mb-1.5"
-          >
-            Skills
-          </label>
-          <div className="flex gap-2 max-w-md mb-3">
-            <input
-              id="profile-skills"
-              type="text"
-              value={skillInput}
-              onChange={(e) => setSkillInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addSkill();
-                }
-              }}
-              placeholder="Add skills (comma-separated, e.g. React, Node.js)"
-              className="flex-1 h-10 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+            <Input
+              label="Degree"
+              value={degree}
+              onChange={(e) => setDegree(e.target.value)}
+              placeholder="e.g. BS Computer Science"
             />
-            <button
-              type="button"
-              onClick={addSkill}
-              className="inline-flex items-center gap-1.5 px-4 h-10 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
+            <Input
+              label="University / Institute"
+              value={university}
+              onChange={(e) => setUniversity(e.target.value)}
+              placeholder="e.g. FAST-NUCES, Lahore"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <Input
+                label="CGPA / Marks"
+                type="number"
+                step="0.01"
+                min={0}
+                max={cgpaScale}
+                value={cgpa}
+                onChange={(e) => setCgpa(e.target.value)}
+                placeholder={cgpaScale === 100 ? 'e.g. 82' : 'e.g. 3.45'}
+              />
+              <Select
+                label="Scale"
+                value={cgpaScale}
+                onChange={(e) => setCgpaScale(Number(e.target.value))}
+              >
+                <option value={4}>out of 4.0</option>
+                <option value={5}>out of 5.0</option>
+                <option value={100}>Percentage (%)</option>
+              </Select>
+            </div>
+            <Input
+              label="Graduation Year"
+              type="number"
+              min={1980}
+              max={2035}
+              value={graduationYear}
+              onChange={(e) => setGraduationYear(e.target.value)}
+              placeholder="e.g. 2026"
+            />
+          </div>
+        </Card>
+
+        <Card className="p-5 sm:p-6 space-y-4">
+          <h2 className="text-base font-semibold text-text">Skills</h2>
+          <div className="flex gap-2 max-w-md items-end">
+            <div className="flex-1">
+              <Input
+                label="Add skills (comma-separated)"
+                value={skillInput}
+                onChange={(e) => setSkillInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addSkill();
+                  }
+                }}
+                placeholder="e.g. React, Node.js, MongoDB"
+              />
+            </div>
+            <Button variant="secondary" leftIcon={Plus} onClick={addSkill}>
               Add
-            </button>
+            </Button>
           </div>
           {skills.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {skills.map((skill) => (
-                <span
-                  key={skill}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-800"
-                >
-                  {skill}
+                <Chip key={skill} variant="neutral" className="py-1 px-3">
+                  <span>{skill}</span>
                   <button
                     type="button"
                     onClick={() => removeSkill(skill)}
-                    className="text-slate-400 hover:text-slate-700 cursor-pointer"
+                    className="text-muted hover:text-text cursor-pointer"
                     aria-label={`Remove ${skill}`}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
-                </span>
+                </Chip>
               ))}
             </div>
           )}
-        </section>
+        </Card>
 
-        <div className="pt-4 border-t border-slate-100 flex justify-end">
-          <button
+        <div className="flex justify-end">
+          <Button
             type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 px-6 h-11 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium shadow-xs transition cursor-pointer disabled:opacity-60"
+            variant="primary"
+            size="md"
+            loading={saving}
+            leftIcon={Save}
           >
-            <Save className="w-4 h-4" />
-            <span>{saving ? 'Saving...' : 'Save Profile'}</span>
-          </button>
+            {saving ? 'Saving...' : 'Save Profile'}
+          </Button>
         </div>
+
+        <AnimatePresence>
+          {isDirty && (
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 16 }}
+              className="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface border border-teal-500/40 shadow-2xl px-4 py-3 flex items-center justify-between gap-3"
+            >
+              <span className="text-xs font-medium text-text">
+                You have unsaved changes
+              </span>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                loading={saving}
+                leftIcon={Save}
+              >
+                Save changes
+              </Button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </form>
     </div>
   );
