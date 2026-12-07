@@ -18,8 +18,8 @@ export function HeroVisual({ compact = false, className }) {
     <div
       aria-hidden="true"
       className={cn(
-        'relative flex items-center justify-center overflow-hidden rounded-3xl border border-border bg-surface/70 backdrop-blur-sm',
-        compact ? 'h-48 sm:h-56' : 'h-64 sm:h-80 lg:h-[420px]',
+        'relative flex items-center justify-center overflow-hidden rounded-3xl border border-white/15 dark:border-white/10 bg-white/65 dark:bg-white/5 sm:backdrop-blur-xl shadow-[0_8px_32px_rgba(13,148,136,0.12)]',
+        compact ? 'h-48 sm:h-56' : 'h-64 sm:h-80 lg:h-105',
         className
       )}
     >
@@ -70,14 +70,14 @@ export function HeroVisual({ compact = false, className }) {
               prefersReduced
                 ? undefined
                 : {
-                    duration: 3.4,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
-                    delay: chip.delay,
-                  }
+                  duration: 3.4,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                  delay: chip.delay,
+                }
             }
             className={cn(
-              'absolute px-3 py-1 rounded-full text-xs font-medium bg-surface-2/90 border border-border text-text shadow-sm',
+              'absolute px-3 py-1 rounded-full text-xs font-medium bg-white/65 dark:bg-white/8 backdrop-blur-md border border-white/30 dark:border-white/15 text-text shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_16px_rgba(13,148,136,0.12)]',
               chip.pos
             )}
           >

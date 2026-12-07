@@ -62,7 +62,7 @@ export function Sidebar() {
     <aside
       aria-label="Sidebar"
       className={cn(
-        'hidden sm:flex flex-col shrink-0 sticky top-16 h-[calc(100dvh-4rem)] border-r border-border bg-surface/60 backdrop-blur-sm py-4 transition-[width] duration-200',
+        'hidden sm:flex flex-col shrink-0 sticky top-16 h-[calc(100dvh-4rem)] cvp-glass border-y-0 border-l-0 rounded-none py-4 transition-[width] duration-200',
         // Tablet (640-1023px) collapses to icons; desktop (>=1024px) respects user toggle
         sidebarCollapsed ? 'w-[76px] px-2.5' : 'w-[76px] lg:w-64 px-2.5 lg:px-3.5'
       )}

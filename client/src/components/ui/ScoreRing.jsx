@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Chip } from './Chip';
 
 function getScoreMeta(score) {
@@ -48,6 +48,25 @@ export function ScoreRing({ score = 0, size = 168 }) {
   return (
     <div className="flex flex-col items-center">
       <div className="relative" style={{ width: size, height: size }}>
+        {/* Soft breathing teal glow */}
+        <motion.div
+          aria-hidden="true"
+          animate={
+            prefersReduced
+              ? { opacity: 0.25 }
+              : { opacity: [0.2, 0.46, 0.2] }
+          }
+          transition={
+            prefersReduced
+              ? undefined
+              : { duration: 6, repeat: Infinity, ease: 'easeInOut' }
+          }
+          className="pointer-events-none absolute -inset-4 rounded-full blur-2xl"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(45, 212, 191, 0.35) 0%, transparent 70%)',
+          }}
+        />
         <svg
           width={size}
           height={size}

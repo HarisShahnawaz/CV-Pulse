@@ -46,7 +46,7 @@ export function Topbar() {
   const gmailConnected = Boolean(user?.gmail?.connected);
 
   return (
-    <header className="sticky top-0 z-30 bg-bg/85 backdrop-blur-md border-b border-border">
+    <header className="sticky top-0 z-30 cvp-glass border-x-0 border-t-0 rounded-none">
       <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
         <Link
           to="/dashboard"

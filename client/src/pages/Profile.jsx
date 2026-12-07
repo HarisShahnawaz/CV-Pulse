@@ -420,7 +420,7 @@ export function Profile() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
-              className="fixed bottom-20 sm:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface border border-teal-500/40 shadow-2xl px-4 py-3 flex items-center justify-between gap-3"
+              className="fixed bottom-[calc(8rem+env(safe-area-inset-bottom))] sm:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface border border-teal-500/40 shadow-2xl px-4 py-3 flex items-center justify-between gap-3"
             >
               <span className="text-xs font-medium text-text">
                 You have unsaved changes

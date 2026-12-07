@@ -1,7 +1,7 @@
 export { Avatar } from './Avatar';
 export { BackgroundDepth } from './BackgroundDepth';
 export { Button } from './Button';
-export { Card } from './Card';
+export { Card, GlassCard } from './Card';
 export { Badge, Chip } from './Chip';
 export { EmptyState } from './EmptyState';
 export { Highlight } from './Highlight';

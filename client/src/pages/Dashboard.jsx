@@ -24,6 +24,7 @@ import {
   Card,
   Chip,
   EmptyState,
+  GlassCard,
   Highlight,
   ScoreRing,
   Skeleton,
@@ -241,7 +242,7 @@ export function Dashboard() {
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            <Card
+            <GlassCard
               spotlight
               hoverable
               className="p-6 flex flex-col items-center justify-between"
@@ -260,7 +261,7 @@ export function Dashboard() {
                   </p>
                 )}
               </div>
-            </Card>
+            </GlassCard>
 
             <div className="lg:col-span-2 flex flex-col justify-between gap-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

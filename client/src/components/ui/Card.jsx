@@ -3,6 +3,7 @@ import { cn } from '../../lib/cn';
 
 export function Card({
   children,
+  variant = 'solid',
   hoverable = false,
   spotlight = false,
   className,
@@ -26,9 +27,14 @@ export function Card({
     <div
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      onMouseLeave={spotlight ? () => setPos((p) => ({ ...p, active: false })) : undefined}
+      onMouseLeave={
+        spotlight ? () => setPos((p) => ({ ...p, active: false })) : undefined
+      }
       className={cn(
-        'relative rounded-2xl bg-surface border border-border transition-colors overflow-hidden',
+        'relative rounded-2xl transition-colors overflow-hidden',
+        variant === 'glass'
+          ? 'cvp-glass'
+          : 'bg-surface border border-border',
         hoverable && 'hover:border-teal-500/40',
         className
       )}
@@ -46,4 +52,8 @@ export function Card({
       <div className="relative">{children}</div>
     </div>
   );
+}
+
+export function GlassCard(props) {
+  return <Card variant="glass" {...props} />;
 }

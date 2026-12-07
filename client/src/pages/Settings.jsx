@@ -289,7 +289,7 @@ export function Settings() {
           onSubmit={handleDeleteAccount}
           className="flex flex-wrap items-end gap-3"
         >
-          <div className="w-56">
+          <div className="w-full sm:w-56">
             <Input
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}

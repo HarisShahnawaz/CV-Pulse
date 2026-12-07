@@ -199,7 +199,7 @@ export function Sent() {
                       </div>
                     )}
 
-                    <pre className="whitespace-pre-wrap font-sans text-xs text-text bg-surface border border-border rounded-xl p-4 leading-relaxed">
+                    <pre className="whitespace-pre-wrap break-words font-sans text-xs text-text bg-surface border border-border rounded-xl p-4 leading-relaxed">
                       {app.coverLetter}
                     </pre>
                   </div>

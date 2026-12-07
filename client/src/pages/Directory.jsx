@@ -577,10 +577,10 @@ export function Directory() {
                         <button
                           type="button"
                           onClick={() => handleCopyEmail(contact)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-2 border border-border font-mono text-xs text-text hover:border-teal-500/40 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-2 border border-border font-mono text-xs text-text hover:border-teal-500/40 cursor-pointer max-w-full"
                           title={`Click to copy ${contact.hrEmail}`}
                         >
-                          <span>{maskEmail(contact.hrEmail)}</span>
+                          <span className="truncate">{maskEmail(contact.hrEmail)}</span>
                           {isCopied ? (
                             <Check className="w-3 h-3 text-success" />
                           ) : (

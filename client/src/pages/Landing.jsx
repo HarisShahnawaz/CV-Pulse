@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { HeroBackground } from '../components/HeroBackground';
 import { HeroVisual } from '../components/HeroVisual';
 import { Button, Card, Chip, Highlight, ThemeToggle } from '../components/ui';
 
@@ -40,7 +41,8 @@ const STATS_STRIP = [
 
 export function Landing() {
   return (
-    <div className="min-h-[100dvh] flex flex-col text-text">
+    <div className="relative min-h-[100dvh] flex flex-col text-text">
+      <HeroBackground />
       <header className="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-[#042321] flex items-center justify-center shadow-[0_0_20px_rgba(20,184,166,0.25)]">

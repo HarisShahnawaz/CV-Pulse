@@ -60,7 +60,7 @@ export function Modal({ open, onClose, title, children, className }) {
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className={cn(
-              'relative z-10 w-full sm:max-w-xl max-h-[90dvh] bg-surface border border-border rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden focus:outline-none',
+              'relative z-10 w-full sm:max-w-xl max-h-[90dvh] cvp-glass rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden focus:outline-none',
               className
             )}
           >

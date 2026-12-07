@@ -169,7 +169,7 @@ function ComposeEditor({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 24, scale: 0.97 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-6 z-50 w-full h-[100dvh] sm:h-auto sm:w-[560px] bg-surface sm:rounded-t-2xl border border-border shadow-2xl flex flex-col overflow-hidden"
+      className="fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-6 z-50 w-full h-[100dvh] sm:h-auto sm:w-[560px] cvp-glass sm:rounded-t-2xl shadow-2xl flex flex-col overflow-hidden"
       role="dialog"
       aria-label="Compose application"
     >
