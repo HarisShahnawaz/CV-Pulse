@@ -213,9 +213,8 @@ export function Directory() {
       openComposer(queue);
       addToast({
         type: 'success',
-        message: `Ready to review ${queue.length} draft(s)${
-          skipped ? ` (${skipped} skipped)` : ''
-        }.`,
+        message: `Ready to review ${queue.length} draft(s)${skipped ? ` (${skipped} skipped)` : ''
+          }.`,
       });
     } else {
       addToast({
@@ -535,7 +534,7 @@ export function Directory() {
               <Card key={contact._id} hoverable className="p-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="flex items-center justify-center min-w-[32px] min-h-[32px] pt-0.5">
+                    <div className="flex items-center justify-center min-w-8 min-h-8 pt-0.5">
                       <input
                         type="checkbox"
                         checked={isChecked}

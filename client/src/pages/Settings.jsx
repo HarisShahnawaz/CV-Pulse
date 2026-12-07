@@ -183,11 +183,16 @@ export function Settings() {
               Disconnect Gmail
             </Button>
           ) : (
-            <a href={getGmailConnectUrl()} className="shrink-0">
-              <Button variant="primary" size="sm" leftIcon={Mail}>
-                Connect Gmail
-              </Button>
-            </a>
+            <Button
+              as="a"
+              href={getGmailConnectUrl()}
+              variant="primary"
+              size="sm"
+              leftIcon={Mail}
+              className="shrink-0"
+            >
+              Connect Gmail
+            </Button>
           )}
         </div>
 

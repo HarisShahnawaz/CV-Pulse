@@ -291,11 +291,9 @@ function ComposeEditor({
                         send from your inbox.
                       </span>
                     </div>
-                    <a href={getGmailConnectUrl()}>
-                      <Button variant="primary" size="sm">
-                        Connect Gmail
-                      </Button>
-                    </a>
+                    <Button as="a" href={getGmailConnectUrl()} variant="primary" size="sm">
+                      Connect Gmail
+                    </Button>
                   </div>
                 )}
 

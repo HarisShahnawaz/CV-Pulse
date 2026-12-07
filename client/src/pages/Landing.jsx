@@ -53,11 +53,9 @@ export function Landing() {
 
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
-          <Link to="/login">
-            <Button variant="primary" size="sm">
-              Sign in
-            </Button>
-          </Link>
+          <Button as={Link} to="/login" variant="primary" size="sm">
+            Sign in
+          </Button>
         </div>
       </header>
 
@@ -81,11 +79,9 @@ export function Landing() {
               Gmail.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <Link to="/login">
-                <Button variant="primary" size="lg" rightIcon={ArrowRight}>
-                  Get Started with Google
-                </Button>
-              </Link>
+              <Button as={Link} to="/login" variant="primary" size="lg" rightIcon={ArrowRight}>
+                Get Started with Google
+              </Button>
             </div>
             <p className="text-xs text-muted">
               We only request permission to send email you explicitly click Send on.

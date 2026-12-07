@@ -125,11 +125,9 @@ export function Sent() {
           title="No applications yet"
           description="No applications yet. Open the HR Directory to draft and send your first email."
           action={
-            <Link to="/directory">
-              <Button variant="primary" leftIcon={Building2}>
-                Open HR Directory
-              </Button>
-            </Link>
+            <Button as={Link} to="/directory" variant="primary" leftIcon={Building2}>
+              Open HR Directory
+            </Button>
           }
         />
       ) : (

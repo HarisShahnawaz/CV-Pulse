@@ -167,11 +167,9 @@ export function Dashboard() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           {!user?.targetRole && (
-            <Link to="/profile">
-              <Button variant="secondary" size="sm" leftIcon={User}>
-                Set Target Role
-              </Button>
-            </Link>
+            <Button as={Link} to="/profile" variant="secondary" size="sm" leftIcon={User}>
+              Set Target Role
+            </Button>
           )}
           {resume && (
             <Button
@@ -189,21 +187,15 @@ export function Dashboard() {
 
       {/* Quick actions row */}
       <div className="flex flex-wrap items-center gap-2.5">
-        <Link to="/cvs">
-          <Button variant="secondary" size="sm" leftIcon={FileUp}>
-            Upload CV
-          </Button>
-        </Link>
-        <Link to="/directory">
-          <Button variant="secondary" size="sm" leftIcon={Building2}>
-            Browse HR Directory
-          </Button>
-        </Link>
-        <Link to="/drafts">
-          <Button variant="secondary" size="sm" leftIcon={FileEdit}>
-            Open Drafts
-          </Button>
-        </Link>
+        <Button as={Link} to="/cvs" variant="secondary" size="sm" leftIcon={FileUp}>
+          Upload CV
+        </Button>
+        <Button as={Link} to="/directory" variant="secondary" size="sm" leftIcon={Building2}>
+          Browse HR Directory
+        </Button>
+        <Button as={Link} to="/drafts" variant="secondary" size="sm" leftIcon={FileEdit}>
+          Open Drafts
+        </Button>
       </div>
 
       {!resume ? (
@@ -215,16 +207,12 @@ export function Dashboard() {
               description="Complete your profile with your target role and marks, then upload a PDF or DOCX CV to receive an explainable 1 to 100 readiness breakdown."
               action={
                 <div className="flex flex-wrap items-center justify-center gap-3">
-                  <Link to="/profile">
-                    <Button variant="secondary" leftIcon={User}>
-                      Complete Profile
-                    </Button>
-                  </Link>
-                  <Link to="/cvs">
-                    <Button variant="primary" leftIcon={FileUp}>
-                      Upload CV
-                    </Button>
-                  </Link>
+                  <Button as={Link} to="/profile" variant="secondary" leftIcon={User}>
+                    Complete Profile
+                  </Button>
+                  <Button as={Link} to="/cvs" variant="primary" leftIcon={FileUp}>
+                    Upload CV
+                  </Button>
                 </div>
               }
             />

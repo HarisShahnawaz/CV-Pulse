@@ -134,11 +134,9 @@ export function Drafts() {
             composer to send from your Gmail.
           </p>
         </div>
-        <Link to="/directory">
-          <Button variant="secondary" size="sm" leftIcon={Building2}>
-            Browse HR Directory
-          </Button>
-        </Link>
+        <Button as={Link} to="/directory" variant="secondary" size="sm" leftIcon={Building2}>
+          Browse HR Directory
+        </Button>
       </div>
 
       {loading ? (
@@ -152,11 +150,9 @@ export function Drafts() {
           title="No drafts yet"
           description="Pick a company in the HR Directory and click Apply (or paste a job post) to start your first application draft."
           action={
-            <Link to="/directory">
-              <Button variant="primary" leftIcon={Building2}>
-                Go to HR Directory
-              </Button>
-            </Link>
+            <Button as={Link} to="/directory" variant="primary" leftIcon={Building2}>
+              Go to HR Directory
+            </Button>
           }
         />
       ) : (

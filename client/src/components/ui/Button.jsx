@@ -19,7 +19,19 @@ const SIZE_CLASSES = {
   lg: 'min-h-[48px] px-6 text-sm gap-2',
 };
 
+export function buttonClasses({ variant = 'primary', size = 'md', className } = {}) {
+  return cn(
+    'inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer select-none',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
+    'disabled:opacity-50 disabled:cursor-not-allowed',
+    VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
+    SIZE_CLASSES[size] || SIZE_CLASSES.md,
+    className
+  );
+}
+
 export function Button({
+  as: AsComponent,
   children,
   variant = 'primary',
   size = 'md',
@@ -32,24 +44,10 @@ export function Button({
   ...props
 }) {
   const isDisabled = disabled || loading;
+  const classes = buttonClasses({ variant, size, className });
 
-  return (
-    <motion.button
-      type={type}
-      disabled={isDisabled}
-      whileHover={isDisabled ? undefined : { y: -1 }}
-      whileTap={isDisabled ? undefined : { scale: 0.97 }}
-      transition={{ duration: 0.15 }}
-      className={cn(
-        'inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer select-none',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
-        'disabled:opacity-50 disabled:cursor-not-allowed',
-        VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
-        SIZE_CLASSES[size] || SIZE_CLASSES.md,
-        className
-      )}
-      {...props}
-    >
+  const content = (
+    <>
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden="true" />
       ) : (
@@ -59,6 +57,28 @@ export function Button({
       {!loading && RightIcon && (
         <RightIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
       )}
+    </>
+  );
+
+  if (AsComponent) {
+    return (
+      <AsComponent className={classes} {...props}>
+        {content}
+      </AsComponent>
+    );
+  }
+
+  return (
+    <motion.button
+      type={type}
+      disabled={isDisabled}
+      whileHover={isDisabled ? undefined : { y: -1 }}
+      whileTap={isDisabled ? undefined : { scale: 0.97 }}
+      transition={{ duration: 0.15 }}
+      className={classes}
+      {...props}
+    >
+      {content}
     </motion.button>
   );
 }

@@ -16,11 +16,9 @@ export function NotFound() {
           That page does not exist or may have moved. Head back to your
           workspace to continue.
         </p>
-        <Link to="/dashboard">
-          <Button variant="primary" leftIcon={ArrowLeft}>
-            Back to Dashboard
-          </Button>
-        </Link>
+        <Button as={Link} to="/dashboard" variant="primary" leftIcon={ArrowLeft}>
+          Back to Dashboard
+        </Button>
       </Card>
     </div>
   );
