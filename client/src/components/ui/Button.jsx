@@ -19,7 +19,7 @@ const SIZE_CLASSES = {
   lg: 'min-h-[48px] px-6 text-sm gap-2',
 };
 
-export function buttonClasses({ variant = 'primary', size = 'md', className } = {}) {
+function buttonClasses({ variant = 'primary', size = 'md', className } = {}) {
   return cn(
     'inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer select-none',
     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',

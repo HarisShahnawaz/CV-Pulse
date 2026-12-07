@@ -1,40 +1,78 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
-import { Dashboard } from './pages/Dashboard';
-import { Directory } from './pages/Directory';
-import { Drafts } from './pages/Drafts';
-import { Landing } from './pages/Landing';
-import { Login } from './pages/Login';
-import { MyCVs } from './pages/MyCVs';
-import { NotFound } from './pages/NotFound';
-import { Profile } from './pages/Profile';
-import { Sent } from './pages/Sent';
-import { Settings } from './pages/Settings';
+import { Skeleton } from './components/ui';
+
+const Landing = lazy(() =>
+  import('./pages/Landing').then((m) => ({ default: m.Landing }))
+);
+const Login = lazy(() =>
+  import('./pages/Login').then((m) => ({ default: m.Login }))
+);
+const Dashboard = lazy(() =>
+  import('./pages/Dashboard').then((m) => ({ default: m.Dashboard }))
+);
+const Profile = lazy(() =>
+  import('./pages/Profile').then((m) => ({ default: m.Profile }))
+);
+const MyCVs = lazy(() =>
+  import('./pages/MyCVs').then((m) => ({ default: m.MyCVs }))
+);
+const Directory = lazy(() =>
+  import('./pages/Directory').then((m) => ({ default: m.Directory }))
+);
+const Drafts = lazy(() =>
+  import('./pages/Drafts').then((m) => ({ default: m.Drafts }))
+);
+const Sent = lazy(() =>
+  import('./pages/Sent').then((m) => ({ default: m.Sent }))
+);
+const Settings = lazy(() =>
+  import('./pages/Settings').then((m) => ({ default: m.Settings }))
+);
+const NotFound = lazy(() =>
+  import('./pages/NotFound').then((m) => ({ default: m.NotFound }))
+);
+
+function PageFallback() {
+  return (
+    <div className="max-w-6xl mx-auto p-6 space-y-4">
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-4 w-72 max-w-full" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <Skeleton className="h-44" />
+        <Skeleton className="h-44 md:col-span-2" />
+      </div>
+    </div>
+  );
+}
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<PublicOnlyRoute />}>
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-        </Route>
-
-        <Route element={<ProtectedRoute />}>
-          <Route element={<Layout />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/profile" element={<Profile />} />
-            <Route path="/cvs" element={<MyCVs />} />
-            <Route path="/directory" element={<Directory />} />
-            <Route path="/drafts" element={<Drafts />} />
-            <Route path="/sent" element={<Sent />} />
-            <Route path="/settings" element={<Settings />} />
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
           </Route>
-        </Route>
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
+          <Route element={<ProtectedRoute />}>
+            <Route element={<Layout />}>
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/profile" element={<Profile />} />
+              <Route path="/cvs" element={<MyCVs />} />
+              <Route path="/directory" element={<Directory />} />
+              <Route path="/drafts" element={<Drafts />} />
+              <Route path="/sent" element={<Sent />} />
+              <Route path="/settings" element={<Settings />} />
+            </Route>
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
