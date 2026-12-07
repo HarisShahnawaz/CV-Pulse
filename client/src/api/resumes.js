@@ -23,3 +23,4 @@ export async function deleteResume(id) {
   const { data } = await api.delete(`/resumes/${id}`);
   return data;
 }
+//check
