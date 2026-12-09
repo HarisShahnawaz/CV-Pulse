@@ -59,9 +59,13 @@ export function LiquidDistortion({
   const pageVisible = usePageVisible();
   const isRunning = active && pageVisible;
   const runningRef = useRef(isRunning);
+  const startLoopRef = useRef(null);
 
   useEffect(() => {
     runningRef.current = isRunning;
+    if (isRunning) {
+      startLoopRef.current?.();
+    }
   }, [isRunning]);
 
   useEffect(() => {
@@ -149,30 +153,42 @@ export function LiquidDistortion({
     const minDelta = 1000 / 60;
 
     function update(now) {
-      if (disposed) return;
+      if (disposed || !runningRef.current) {
+        rafId = null;
+        return;
+      }
+      if (now - last >= minDelta) {
+        last = now;
+
+        currentMouse[0] += (targetMouse[0] - currentMouse[0]) * 0.08;
+        currentMouse[1] += (targetMouse[1] - currentMouse[1]) * 0.08;
+        velocity[0] *= 0.92;
+        velocity[1] *= 0.92;
+
+        program.uniforms.uMouse.value = currentMouse;
+        program.uniforms.uVelocity.value = velocity;
+        program.uniforms.uTime.value = now * 0.001;
+
+        if (texture.image) {
+          renderer.render({ scene: mesh });
+        }
+      }
       rafId = requestAnimationFrame(update);
-      if (!runningRef.current) return;
-      if (now - last < minDelta) return;
-      last = now;
+    }
 
-      currentMouse[0] += (targetMouse[0] - currentMouse[0]) * 0.08;
-      currentMouse[1] += (targetMouse[1] - currentMouse[1]) * 0.08;
-      velocity[0] *= 0.92;
-      velocity[1] *= 0.92;
-
-      program.uniforms.uMouse.value = currentMouse;
-      program.uniforms.uVelocity.value = velocity;
-      program.uniforms.uTime.value = now * 0.001;
-
-      if (texture.image) {
-        renderer.render({ scene: mesh });
+    function startLoop() {
+      if (!disposed && runningRef.current && rafId === null) {
+        last = performance.now();
+        rafId = requestAnimationFrame(update);
       }
     }
 
-    rafId = requestAnimationFrame(update);
+    startLoopRef.current = startLoop;
+    startLoop();
 
     return () => {
       disposed = true;
+      startLoopRef.current = null;
       if (rafId !== null) cancelAnimationFrame(rafId);
       if (ro) ro.disconnect();
       window.removeEventListener('pointermove', handlePointerMove);
@@ -183,7 +199,7 @@ export function LiquidDistortion({
     };
   }, [src, onReady]);
 
-  return <div ref={containerRef} className="w-full h-full" />;
+  return <div ref={containerRef} aria-hidden="true" className="w-full h-full" />;
 }
 
 export default LiquidDistortion;

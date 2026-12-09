@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Plus, Save, User, X } from 'lucide-react';
+import { Plus, Save, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { updateProfile } from '../api/profile';
-import { Button, Card, Chip, Input, Select } from '../components/ui';
+import { EffectBoundary } from '../components/effects/EffectBoundary';
+import { ParticlePortrait } from '../components/effects/ParticlePortrait';
+import { Avatar, Button, Card, Chip, Input, Select } from '../components/ui';
 import { cn } from '../lib/cn';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
@@ -179,10 +181,23 @@ export function Profile() {
 
   return (
     <div className="max-w-4xl space-y-6 pb-16">
-      <div className="border-b border-border pb-5 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/25 text-accent-text flex items-center justify-center shrink-0">
-          <User className="w-5 h-5" aria-hidden="true" />
-        </div>
+      <div className="border-b border-border pb-5 flex flex-wrap items-center gap-4">
+        <EffectBoundary
+          fallback={
+            <Avatar
+              src={user?.avatar}
+              name={user?.name}
+              email={user?.email}
+              size="lg"
+            />
+          }
+        >
+          <ParticlePortrait
+            src={user?.avatar}
+            name={user?.name}
+            email={user?.email}
+          />
+        </EffectBoundary>
         <div>
           <h1 className="text-2xl font-bold text-text">Your Profile</h1>
           <p className="text-sm text-muted">

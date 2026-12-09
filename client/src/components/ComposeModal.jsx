@@ -10,7 +10,6 @@ import {
   Minimize2,
   RefreshCw,
   Send,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
@@ -21,8 +20,11 @@ import {
   updateApplication,
 } from '../api/applications';
 import { getGmailConnectUrl } from '../api/gmail';
+import { AsciiScanner } from './effects/AsciiScanner';
+import { DitherBurst } from './effects/DitherBurst';
+import { EffectBoundary } from './effects/EffectBoundary';
 import { VenomButton } from './effects/VenomButton';
-import { Button, Chip, Skeleton } from './ui';
+import { Button, Chip } from './ui';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
 
@@ -216,7 +218,10 @@ function ComposeEditor({
       {!minimized && (
         <>
           {sentSuccess ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3 min-h-[280px]">
+            <div className="relative overflow-hidden flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3 min-h-[280px]">
+              <EffectBoundary>
+                <DitherBurst active={sentSuccess} mode="explode" duration={820} />
+              </EffectBoundary>
               <div className="w-14 h-14 rounded-full bg-accent-soft border border-accent/40 flex items-center justify-center text-accent-text">
                 <svg
                   width="28"
@@ -299,20 +304,13 @@ function ComposeEditor({
                 )}
 
                 {regenerating ? (
-                  <div
-                    aria-live="polite"
-                    className="space-y-3 py-2 min-h-[190px]"
-                  >
-                    <div className="flex items-center gap-2 text-xs font-medium text-accent-text animate-pulse">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Writing your cover letter…</span>
-                    </div>
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-11/12" />
-                    <Skeleton className="h-4 w-10/12" />
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-3/4" />
-                  </div>
+                  <EffectBoundary>
+                    <AsciiScanner
+                      label="Writing your cover letter…"
+                      variant="card"
+                      className="min-h-[190px]"
+                    />
+                  </EffectBoundary>
                 ) : (
                   <motion.textarea
                     initial={{ opacity: 0.6 }}

@@ -17,6 +17,9 @@ import {
 import { motion } from 'motion/react';
 import { getApplicationStats } from '../api/applications';
 import { getLatestScore, scoreResume } from '../api/scores';
+import { AsciiScanner } from '../components/effects/AsciiScanner';
+import { DitherBurst } from '../components/effects/DitherBurst';
+import { EffectBoundary } from '../components/effects/EffectBoundary';
 import { VenomButton } from '../components/effects/VenomButton';
 import { HeroVisual } from '../components/HeroVisual';
 import { ScoreBreakdown } from '../components/ScoreBreakdown';
@@ -71,6 +74,7 @@ export function Dashboard() {
 
   const [loading, setLoading] = useState(true);
   const [scoring, setScoring] = useState(false);
+  const [revealBurst, setRevealBurst] = useState(false);
   const [resume, setResume] = useState(null);
   const [report, setReport] = useState(null);
   const [stats, setStats] = useState({
@@ -116,12 +120,14 @@ export function Dashboard() {
   async function handleRunScore() {
     if (!resume?._id) return;
     setScoring(true);
+    setRevealBurst(false);
     try {
       const { report: nextReport, cached } = await scoreResume(
         resume._id,
         activeRole
       );
       setReport(nextReport);
+      setRevealBurst(true);
       addToast({
         type: cached ? 'info' : 'success',
         message: cached
@@ -199,6 +205,12 @@ export function Dashboard() {
         </Button>
       </div>
 
+      {scoring && (
+        <EffectBoundary>
+          <AsciiScanner label="Reading your CV…" variant="card" />
+        </EffectBoundary>
+      )}
+
       {!resume ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7">
@@ -244,8 +256,16 @@ export function Dashboard() {
             <GlassCard
               spotlight
               hoverable
-              className="p-6 flex flex-col items-center justify-between"
+              className="relative overflow-hidden p-6 flex flex-col items-center justify-between"
             >
+              <EffectBoundary>
+                <DitherBurst
+                  active={revealBurst}
+                  mode="implode"
+                  duration={820}
+                  onComplete={() => setRevealBurst(false)}
+                />
+              </EffectBoundary>
               <ScoreRing score={report.overall} />
               <div className="mt-5 pt-4 border-t border-border w-full text-center space-y-1">
                 <p className="text-xs text-muted">
