@@ -50,9 +50,9 @@ export function Topbar() {
       <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
         <Link
           to="/dashboard"
-          className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60 rounded-xl"
+          className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 rounded-xl"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-[#042321] flex items-center justify-center shadow-[0_0_20px_rgba(20,184,166,0.25)]">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
             <Sparkles className="w-5 h-5" aria-hidden="true" />
           </div>
           <span className="text-lg font-bold font-display tracking-tight text-text">
@@ -72,7 +72,7 @@ export function Topbar() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search companies, roles, or sent applications..."
               aria-label="Search companies, roles, or sent applications"
-              className="w-full h-10 pl-10 pr-4 rounded-xl bg-surface border border-border focus:outline-none focus:ring-2 focus:ring-teal-400/50 focus:border-teal-500 text-sm text-text placeholder:text-muted/70 transition"
+              className="w-full h-10 pl-10 pr-4 rounded-xl bg-surface border border-border focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent text-sm text-text placeholder:text-muted/70 transition"
             />
           </div>
         </div>
@@ -93,7 +93,7 @@ export function Topbar() {
 
           <Link
             to="/settings"
-            className="hidden md:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60 rounded-full"
+            className="hidden md:inline-flex focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 rounded-full"
             title={
               gmailConnected
                 ? 'Gmail sending permission connected'
@@ -101,8 +101,8 @@ export function Topbar() {
             }
           >
             <Chip
-              variant={gmailConnected ? 'teal' : 'neutral'}
-              className="py-1.5 px-3 hover:border-teal-500/40 transition-colors"
+              variant={gmailConnected ? 'success' : 'neutral'}
+              className="py-1.5 px-3 hover:border-accent/40 transition-colors"
             >
               {gmailConnected ? (
                 <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -120,7 +120,7 @@ export function Topbar() {
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               className={cn(
-                'min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-full hover:ring-2 hover:ring-teal-400/40 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60'
+                'min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-full hover:ring-2 hover:ring-accent/40 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60'
               )}
               aria-label="Account menu"
               aria-expanded={menuOpen}
@@ -207,7 +207,7 @@ export function Topbar() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search companies, roles..."
                 aria-label="Search companies, roles, or sent applications"
-                className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-surface border border-border text-base text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-teal-400/50"
+                className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-surface border border-border text-base text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-accent/50"
               />
             </div>
           </motion.div>

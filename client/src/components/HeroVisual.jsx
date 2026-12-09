@@ -18,12 +18,11 @@ export function HeroVisual({ compact = false, className }) {
     <div
       aria-hidden="true"
       className={cn(
-        'relative flex items-center justify-center overflow-hidden rounded-3xl border border-white/15 dark:border-white/10 bg-white/65 dark:bg-white/5 sm:backdrop-blur-xl shadow-[0_8px_32px_rgba(13,148,136,0.12)]',
+        'relative flex items-center justify-center overflow-hidden rounded-3xl cvp-glass',
         compact ? 'h-48 sm:h-56' : 'h-64 sm:h-80 lg:h-105',
         className
       )}
     >
-      {/* Perspective concentric rings */}
       <motion.div
         animate={prefersReduced ? undefined : { rotate: 360 }}
         transition={
@@ -33,20 +32,19 @@ export function HeroVisual({ compact = false, className }) {
         }
         className="relative flex items-center justify-center w-64 h-64 sm:w-80 sm:h-80"
       >
-        <div className="absolute inset-0 rounded-full border border-teal-500/20 border-dashed" />
+        <div className="absolute inset-0 rounded-full border border-accent/25 border-dashed" />
         <div className="absolute inset-6 rounded-full border border-border" />
-        <div className="absolute inset-12 rounded-full border border-teal-400/30" />
+        <div className="absolute inset-12 rounded-full border border-accent/35" />
         <div className="absolute inset-20 rounded-full border border-border border-dashed" />
         <div
-          className="w-24 h-24 rounded-full blur-xl"
+          className="w-24 h-24 rounded-full blur-xl opacity-45"
           style={{
             background:
-              'radial-gradient(circle, rgba(45,212,191,0.35) 0%, transparent 70%)',
+              'radial-gradient(circle, var(--accent) 0%, transparent 70%)',
           }}
         />
       </motion.div>
 
-      {/* Center pulse badge */}
       <div className="absolute flex flex-col items-center justify-center text-center pointer-events-none">
         <span className="text-3xl sm:text-4xl font-bold font-display text-accent-text tabular-nums">
           1–100
@@ -56,28 +54,23 @@ export function HeroVisual({ compact = false, className }) {
         </span>
       </div>
 
-      {/* Floating skill chips (hidden on very small screens when compact) */}
       <div className={cn(compact ? 'hidden sm:block' : 'block')}>
         {SKILL_CHIPS.map((chip) => (
           <motion.span
             key={chip.label}
-            animate={
-              prefersReduced
-                ? undefined
-                : { y: [0, -6, 0] }
-            }
+            animate={prefersReduced ? undefined : { y: [0, -6, 0] }}
             transition={
               prefersReduced
                 ? undefined
                 : {
-                  duration: 3.4,
-                  repeat: Infinity,
-                  ease: 'easeInOut',
-                  delay: chip.delay,
-                }
+                    duration: 3.4,
+                    repeat: Infinity,
+                    ease: 'easeInOut',
+                    delay: chip.delay,
+                  }
             }
             className={cn(
-              'absolute px-3 py-1 rounded-full text-xs font-medium bg-white/65 dark:bg-white/8 backdrop-blur-md border border-white/30 dark:border-white/15 text-text shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_4px_16px_rgba(13,148,136,0.12)]',
+              'absolute px-3 py-1 rounded-full text-xs font-medium bg-white/75 dark:bg-white/8 backdrop-blur-md border border-border dark:border-white/15 text-text shadow-sm',
               chip.pos
             )}
           >

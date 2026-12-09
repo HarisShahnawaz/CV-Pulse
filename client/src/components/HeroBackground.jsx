@@ -72,25 +72,25 @@ export function HeroBackground() {
         </picture>
       </motion.div>
 
-      {/* Dark theme gradient & teal soft-light tint */}
+      {/* Dark theme gradient & warm accent soft-light tint */}
       <div
         className="hidden dark:block absolute inset-0"
         style={{
           background:
-            'linear-gradient(to right, rgba(11, 15, 16, 0.92), rgba(11, 15, 16, 0.55), rgba(11, 15, 16, 0.85))',
+            'linear-gradient(to right, rgba(10, 10, 11, 0.92), rgba(10, 10, 11, 0.55), rgba(10, 10, 11, 0.85))',
         }}
       />
       <div
-        className="hidden dark:block absolute inset-0 bg-teal-500/15"
+        className="hidden dark:block absolute inset-0 bg-accent/15"
         style={{ mixBlendMode: 'soft-light' }}
       />
 
-      {/* Light theme pale misty overlay (85-90%) */}
+      {/* Light theme pale warm overlay (85-92%) */}
       <div
         className="dark:hidden absolute inset-0"
         style={{
           background:
-            'linear-gradient(to right, rgba(244, 247, 247, 0.90), rgba(235, 244, 244, 0.82), rgba(244, 247, 247, 0.90))',
+            'linear-gradient(to right, rgba(250, 247, 244, 0.92), rgba(243, 238, 233, 0.82), rgba(250, 247, 244, 0.92))',
         }}
       />
 

@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { cn } from '../../lib/cn';
 
 const FIELD_BASE =
-  'w-full rounded-xl bg-surface border border-border px-3.5 text-base sm:text-sm text-text placeholder:text-muted/70 transition focus:outline-none focus:ring-2 focus:ring-teal-400/50 focus:border-teal-500 disabled:opacity-50';
+  'w-full rounded-xl bg-surface border border-border px-3.5 text-base sm:text-sm text-text placeholder:text-muted/70 transition focus:outline-none focus:ring-2 focus:ring-accent/50 focus:border-accent disabled:opacity-50';
 
 export function Input({ label, error, hint, className, id, ...props }) {
   const autoId = useId();

@@ -1,20 +1,42 @@
 import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
+import { useUiStore } from '../../store/uiStore';
 import { Chip } from './Chip';
+
+function readCssVar(name, fallback) {
+  if (typeof window === 'undefined') return fallback;
+  const val = getComputedStyle(document.documentElement)
+    .getPropertyValue(name)
+    .trim();
+  return val || fallback;
+}
 
 function getScoreMeta(score) {
   if (score >= 75) {
-    return { stroke: '#2DD4BF', variant: 'teal', label: 'Strong match' };
+    return {
+      stroke: readCssVar('--accent', '#FF6B1A'),
+      variant: 'accent',
+      label: 'Strong match',
+    };
   }
   if (score >= 50) {
-    return { stroke: '#FBBF24', variant: 'warning', label: 'Good foundation' };
+    return {
+      stroke: readCssVar('--warning', '#FBBF24'),
+      variant: 'warning',
+      label: 'Good foundation',
+    };
   }
-  return { stroke: '#F87171', variant: 'danger', label: 'Needs work' };
+  return {
+    stroke: readCssVar('--danger', '#F43F5E'),
+    variant: 'danger',
+    label: 'Needs work',
+  };
 }
 
 export function ScoreRing({ score = 0, size = 168 }) {
   const target = Math.max(0, Math.min(100, Math.round(score)));
   const prefersReduced = useReducedMotion();
+  const darkMode = useUiStore((s) => s.darkMode);
   const [animatedScore, setAnimatedScore] = useState(0);
 
   useEffect(() => {
@@ -38,23 +60,22 @@ export function ScoreRing({ score = 0, size = 168 }) {
   }, [target, prefersReduced]);
 
   const displayScore = prefersReduced ? target : animatedScore;
-
   const strokeWidth = 12;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (displayScore / 100) * circumference;
-  const meta = getScoreMeta(target);
+  // Re-read CSS var when darkMode toggles so SVG stroke stays synced
+  const meta = getScoreMeta(target, darkMode);
 
   return (
     <div className="flex flex-col items-center">
       <div className="relative" style={{ width: size, height: size }}>
-        {/* Soft breathing teal glow */}
         <motion.div
           aria-hidden="true"
           animate={
             prefersReduced
-              ? { opacity: 0.25 }
-              : { opacity: [0.2, 0.46, 0.2] }
+              ? { opacity: 0.22 }
+              : { opacity: [0.16, 0.36, 0.16] }
           }
           transition={
             prefersReduced
@@ -64,7 +85,7 @@ export function ScoreRing({ score = 0, size = 168 }) {
           className="pointer-events-none absolute -inset-4 rounded-full blur-2xl"
           style={{
             background:
-              'radial-gradient(circle, rgba(45, 212, 191, 0.35) 0%, transparent 70%)',
+              'radial-gradient(circle, var(--accent) 0%, transparent 70%)',
           }}
         />
         <svg
@@ -96,7 +117,7 @@ export function ScoreRing({ score = 0, size = 168 }) {
             style={{
               filter:
                 target >= 75
-                  ? 'drop-shadow(0 0 8px rgba(45, 212, 191, 0.35))'
+                  ? `drop-shadow(0 0 8px ${readCssVar('--accent-soft', 'rgba(255,107,26,0.3)')})`
                   : undefined,
             }}
           />

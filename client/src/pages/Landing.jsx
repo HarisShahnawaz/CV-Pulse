@@ -45,7 +45,7 @@ export function Landing() {
       <HeroBackground />
       <header className="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-[#042321] flex items-center justify-center shadow-[0_0_20px_rgba(20,184,166,0.25)]">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
             <Sparkles className="w-5 h-5" aria-hidden="true" />
           </div>
           <span className="text-lg font-bold font-display tracking-tight">
@@ -64,7 +64,7 @@ export function Landing() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-16">
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <Chip variant="teal">
+            <Chip variant="accent">
               Built for Pakistani freshers &amp; tech job seekers
             </Chip>
             <h1
@@ -122,7 +122,7 @@ export function Landing() {
             const Icon = step.icon;
             return (
               <Card key={step.title} hoverable spotlight className="p-6 space-y-3">
-                <div className="w-10 h-10 rounded-xl bg-teal-500/12 border border-teal-500/25 text-accent-text flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/25 text-accent-text flex items-center justify-center">
                   <Icon className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <h2 className="text-base font-semibold text-text">{step.title}</h2>

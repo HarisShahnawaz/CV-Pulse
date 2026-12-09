@@ -104,7 +104,7 @@ export function Sent() {
               className={cn(
                 'px-3.5 min-h-[36px] rounded-full text-xs font-medium capitalize border transition cursor-pointer',
                 filterStatus === tab
-                  ? 'bg-teal-500/15 border-teal-500/40 text-accent-text'
+                  ? 'bg-accent-soft border-accent/40 text-accent-text'
                   : 'bg-surface border-border text-muted hover:text-text'
               )}
             >
@@ -145,7 +145,7 @@ export function Sent() {
                 title={app.contactId?.companyName || 'Company'}
                 badges={
                   <>
-                    <Chip variant="teal">{app.role}</Chip>
+                    <Chip variant="accent">{app.role}</Chip>
                     <Chip variant={meta.variant}>
                       <StatusIcon className="w-3 h-3" aria-hidden="true" />
                       {meta.label}

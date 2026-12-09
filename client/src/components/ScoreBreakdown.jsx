@@ -9,7 +9,7 @@ const PRIORITY_VARIANT = {
 };
 
 function barColor(ratio) {
-  if (ratio >= 0.75) return 'bg-teal-400';
+  if (ratio >= 0.75) return 'bg-accent';
   if (ratio >= 0.5) return 'bg-warning';
   return 'bg-danger';
 }

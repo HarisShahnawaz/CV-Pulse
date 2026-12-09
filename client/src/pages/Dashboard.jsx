@@ -280,7 +280,7 @@ export function Dashboard() {
                       View Sent
                     </Link>
                   </div>
-                  <div className="w-10 h-10 rounded-xl bg-teal-500/12 text-accent-text flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-accent-soft text-accent-text flex items-center justify-center shrink-0">
                     <Send className="w-4 h-4" aria-hidden="true" />
                   </div>
                 </Card>
@@ -309,7 +309,7 @@ export function Dashboard() {
                   <div className="min-w-0 pr-2">
                     <p className="text-xs font-medium text-muted">Gmail Status</p>
                     <div className="mt-1.5">
-                      <Chip variant={gmailConnected ? 'teal' : 'neutral'}>
+                      <Chip variant={gmailConnected ? 'success' : 'neutral'}>
                         {gmailConnected ? 'Connected' : 'Not connected'}
                       </Chip>
                     </div>
@@ -350,7 +350,7 @@ export function Dashboard() {
                         variants={fixItem}
                         className="flex items-start gap-3 p-3 rounded-xl bg-surface-2/70 border border-border text-sm text-text leading-relaxed"
                       >
-                        <span className="w-6 h-6 rounded-full bg-teal-500/15 border border-teal-500/30 text-accent-text text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                        <span className="w-6 h-6 rounded-full bg-accent-soft border border-accent/30 text-accent-text text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
                           {idx + 1}
                         </span>
                         <span>{fix.text}</span>
@@ -364,7 +364,7 @@ export function Dashboard() {
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-teal-500/8 border border-teal-500/20 text-xs text-muted">
+          <div className="flex items-start gap-2.5 px-4 py-3 rounded-xl bg-accent-soft border border-accent/20 text-xs text-muted">
             <Info className="w-4 h-4 text-accent-text shrink-0 mt-0.5" aria-hidden="true" />
             <p>
               This score measures how clear and well-matched your CV is for the

@@ -50,7 +50,7 @@ export function MobileNav() {
         type="button"
         onClick={handleFabClick}
         whileTap={{ scale: 0.95 }}
-        className="sm:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 min-h-[48px] px-4 rounded-full bg-gradient-to-b from-teal-500 to-teal-600 text-[#042321] font-semibold text-sm inline-flex items-center gap-2 shadow-[0_0_0_1px_rgba(20,184,166,0.3),0_10px_28px_rgba(20,184,166,0.28)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400"
+        className="sm:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 min-h-[48px] px-4 rounded-full bg-gradient-to-b from-accent-hover to-accent text-on-accent font-semibold text-sm inline-flex items-center gap-2 cvp-primary-glow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label="Compose cover letter"
       >
         <Pencil className="w-4 h-4" aria-hidden="true" />
@@ -80,7 +80,7 @@ export function MobileNav() {
                 <div className="relative">
                   <Icon className="w-5 h-5" aria-hidden="true" />
                   {badge > 0 && (
-                    <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-teal-500 text-[#042321] text-[10px] font-bold flex items-center justify-center tabular-nums">
+                    <span className="absolute -top-1 -right-2 min-w-[16px] h-4 px-1 rounded-full bg-accent text-on-accent text-[10px] font-bold flex items-center justify-center tabular-nums">
                       {badge}
                     </span>
                   )}
@@ -89,7 +89,7 @@ export function MobileNav() {
                 {active && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-teal-400"
+                    className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-accent"
                   />
                 )}
               </NavLink>

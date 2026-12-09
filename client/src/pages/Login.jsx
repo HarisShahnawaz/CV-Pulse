@@ -43,7 +43,7 @@ export function Login() {
       <HeroBackground />
       <header className="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-teal-600 text-[#042321] flex items-center justify-center shadow-[0_0_20px_rgba(20,184,166,0.25)]">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
             <Sparkles className="w-5 h-5" aria-hidden="true" />
           </div>
           <span className="text-lg font-bold font-display tracking-tight text-text">
@@ -56,7 +56,7 @@ export function Login() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex items-center">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <GlassCard className="lg:col-span-6 p-6 sm:p-8 space-y-6">
-            <Chip variant="teal">Score your CV. Apply in one click.</Chip>
+            <Chip variant="accent">Score your CV. Apply in one click.</Chip>
             <h1
               className="font-bold font-display leading-[1.1] text-text"
               style={{ fontSize: 'clamp(2rem, 4vw, 3.25rem)' }}

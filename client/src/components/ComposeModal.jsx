@@ -180,7 +180,7 @@ function ComposeEditor({
             {draft.contactId?.companyName || 'New Application'}
           </span>
           {totalCount > 1 && (
-            <Chip variant="teal">
+            <Chip variant="accent">
               Draft {currentIndex + 1} of {totalCount}
             </Chip>
           )}
@@ -216,7 +216,7 @@ function ComposeEditor({
         <>
           {sentSuccess ? (
             <div className="flex-1 flex flex-col items-center justify-center p-10 text-center space-y-3 min-h-[280px]">
-              <div className="w-14 h-14 rounded-full bg-teal-500/15 border border-teal-500/40 flex items-center justify-center text-accent-text">
+              <div className="w-14 h-14 rounded-full bg-accent-soft border border-accent/40 flex items-center justify-center text-accent-text">
                 <svg
                   width="28"
                   height="28"
@@ -339,7 +339,7 @@ function ComposeEditor({
                       type="checkbox"
                       checked={includeFooter}
                       onChange={(e) => setIncludeFooter(e.target.checked)}
-                      className="rounded border-border text-teal-500 focus:ring-teal-400"
+                      className="rounded border-border accent-accent focus:ring-accent"
                     />
                     Include &ldquo;Sent via CV-Pulse.&rdquo; footer
                   </label>

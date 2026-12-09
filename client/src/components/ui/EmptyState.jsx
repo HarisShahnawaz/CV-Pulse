@@ -9,7 +9,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
       )}
     >
       {Icon && (
-        <div className="w-12 h-12 rounded-2xl bg-teal-500/12 border border-teal-500/25 text-accent-text flex items-center justify-center mb-4">
+        <div className="w-12 h-12 rounded-2xl bg-accent-soft border border-accent/25 text-accent-text flex items-center justify-center mb-4">
           <Icon className="w-6 h-6" aria-hidden="true" />
         </div>
       )}

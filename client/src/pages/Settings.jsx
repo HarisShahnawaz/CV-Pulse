@@ -147,7 +147,7 @@ export function Settings() {
       <Card className="p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-teal-500/12 border border-teal-500/25 text-accent-text flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/25 text-accent-text flex items-center justify-center shrink-0">
               {gmailConnected ? (
                 <CheckCircle2 className="w-5 h-5" />
               ) : (
@@ -159,7 +159,7 @@ export function Settings() {
                 <h2 className="text-base font-semibold text-text">
                   Gmail Sending Permission
                 </h2>
-                <Chip variant={gmailConnected ? 'teal' : 'neutral'}>
+                <Chip variant={gmailConnected ? 'success' : 'neutral'}>
                   {gmailConnected ? 'Connected' : 'Not connected'}
                 </Chip>
               </div>
@@ -232,7 +232,7 @@ export function Settings() {
             checked={footerDefault}
             onChange={(e) => handleFooterDefaultToggle(e.target.checked)}
             aria-label="Default Sent via CV-Pulse footer"
-            className="w-4 h-4 rounded border-border text-teal-500 focus:ring-teal-400 cursor-pointer"
+            className="w-4 h-4 rounded border-border accent-accent focus:ring-accent cursor-pointer"
           />
         </div>
       </Card>

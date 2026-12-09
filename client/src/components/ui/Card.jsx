@@ -35,7 +35,7 @@ export function Card({
         variant === 'glass'
           ? 'cvp-glass'
           : 'bg-surface border border-border',
-        hoverable && 'hover:border-teal-500/40',
+        hoverable && 'hover:border-accent/40',
         className
       )}
       {...props}
@@ -45,7 +45,7 @@ export function Card({
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-200"
           style={{
-            background: `radial-gradient(360px circle at ${pos.x}px ${pos.y}px, rgba(45, 212, 191, 0.08), transparent 65%)`,
+            background: `radial-gradient(360px circle at ${pos.x}px ${pos.y}px, var(--accent-soft), transparent 65%)`,
           }}
         />
       )}

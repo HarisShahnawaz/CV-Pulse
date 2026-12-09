@@ -23,8 +23,8 @@ export function BackgroundDepth() {
         />
       </picture>
 
-      {/* Light-theme pale misty wash so app pages stay crisp */}
-      <div className="dark:hidden absolute inset-0 bg-[#F4F7F7]/85" />
+      {/* Light-theme pale warm wash so app pages stay crisp */}
+      <div className="dark:hidden absolute inset-0 bg-bg/85" />
 
       {/* Subtle grain */}
       <div
@@ -38,14 +38,14 @@ export function BackgroundDepth() {
       <div
         className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full blur-[120px]"
         style={{
-          background: 'radial-gradient(circle, #14B8A6 0%, transparent 70%)',
+          background: 'radial-gradient(circle, var(--accent) 0%, transparent 70%)',
           opacity: 'var(--glow-opacity)',
         }}
       />
       <div
         className="absolute -bottom-48 -right-40 w-[540px] h-[540px] rounded-full blur-[130px]"
         style={{
-          background: 'radial-gradient(circle, #2DD4BF 0%, transparent 70%)',
+          background: 'radial-gradient(circle, var(--muted) 0%, transparent 70%)',
           opacity: 'var(--glow-opacity)',
         }}
       />

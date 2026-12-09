@@ -93,7 +93,7 @@ export function Sidebar() {
         <button
           type="button"
           onClick={toggleSidebarCollapsed}
-          className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60"
+          className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-lg text-muted hover:text-text hover:bg-surface-2 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
@@ -129,11 +129,11 @@ export function Sidebar() {
                 <motion.span
                   layoutId="sidebar-active-pill"
                   transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 rounded-xl bg-surface-2 border border-teal-500/30 shadow-xs"
+                  className="absolute inset-0 rounded-xl bg-surface-2 border border-accent/30 shadow-xs"
                 >
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-teal-400"
+                    className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-accent"
                   />
                 </motion.span>
               )}
@@ -158,7 +158,7 @@ export function Sidebar() {
 
               {typeof badgeCount === 'number' && (
                 <Chip
-                  variant={isActive ? 'teal' : 'neutral'}
+                  variant={isActive ? 'accent' : 'neutral'}
                   className={cn(
                     'relative z-10 hidden tabular-nums text-[11px] px-2 py-0',
                     !sidebarCollapsed && 'lg:inline-flex'

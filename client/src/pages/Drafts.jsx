@@ -167,7 +167,7 @@ export function Drafts() {
                 badges={
                   <>
                     <Chip variant="neutral">Draft</Chip>
-                    <Chip variant="teal">{draft.role}</Chip>
+                    <Chip variant="accent">{draft.role}</Chip>
                   </>
                 }
                 subtitle={draft.subject}

@@ -69,7 +69,7 @@ function ParsedResumeDetails({ resume }) {
           </p>
         </div>
         {resume.isPrimary && (
-          <Chip variant="teal">
+          <Chip variant="accent">
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
             Primary CV
           </Chip>
@@ -169,7 +169,7 @@ function ParsedResumeDetails({ resume }) {
                   {proj.tech?.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 mt-2.5">
                       {proj.tech.map((t) => (
-                        <Chip key={t} variant="teal">
+                        <Chip key={t} variant="accent">
                           {t}
                         </Chip>
                       ))}
@@ -442,8 +442,8 @@ export function MyCVs() {
         className={cn(
           'border-2 border-dashed p-7 text-center transition cursor-pointer',
           dragActive
-            ? 'border-teal-400 bg-teal-500/10'
-            : 'border-border hover:border-teal-500/50 hover:bg-surface-2/50'
+            ? 'border-accent bg-accent-soft'
+            : 'border-border hover:border-accent/50 hover:bg-surface-2/50'
         )}
       >
         <input
@@ -465,13 +465,13 @@ export function MyCVs() {
                   initial={{ x: '-100%' }}
                   animate={{ x: '100%' }}
                   transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}
-                  className="h-full w-1/2 rounded-full bg-teal-400"
+                  className="h-full w-1/2 rounded-full bg-accent"
                 />
               </div>
             </>
           ) : (
             <>
-              <div className="w-11 h-11 rounded-2xl bg-teal-500/12 border border-teal-500/25 text-accent-text flex items-center justify-center">
+              <div className="w-11 h-11 rounded-2xl bg-accent-soft border border-accent/25 text-accent-text flex items-center justify-center">
                 <Upload className="w-5 h-5" aria-hidden="true" />
               </div>
               <p className="text-sm font-medium text-text">
@@ -510,11 +510,11 @@ export function MyCVs() {
                   onClick={() => setSelectedId(resume._id)}
                   className={cn(
                     'p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer transition',
-                    isSelected && 'border-teal-500/50 bg-surface-2/60'
+                    isSelected && 'border-accent/50 bg-surface-2/60'
                   )}
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-teal-500/12 text-accent-text flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-accent-soft text-accent-text flex items-center justify-center shrink-0">
                       <FileText className="w-5 h-5" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
@@ -526,7 +526,7 @@ export function MyCVs() {
                           {formatFileType(resume.mimeType)}
                         </Chip>
                         {resume.isPrimary && (
-                          <Chip variant="teal">Primary</Chip>
+                          <Chip variant="accent">Primary</Chip>
                         )}
                         {hasScore && (
                           <Chip variant="success">

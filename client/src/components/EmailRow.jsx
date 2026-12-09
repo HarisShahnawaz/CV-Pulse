@@ -16,7 +16,7 @@ export function EmailRow({
     <div
       className={cn(
         'border-b border-border last:border-b-0 transition-colors',
-        selected ? 'bg-teal-500/8' : 'bg-surface hover:bg-surface-2/60'
+        selected ? 'bg-accent-soft' : 'bg-surface hover:bg-surface-2/60'
       )}
     >
       <div
@@ -33,7 +33,7 @@ export function EmailRow({
               checked={checked}
               onChange={onToggleCheck}
               aria-label={`Select ${title}`}
-              className="w-4 h-4 rounded border-border text-teal-500 focus:ring-teal-400 cursor-pointer"
+              className="w-4 h-4 rounded border-border accent-accent focus:ring-accent cursor-pointer"
             />
           </div>
         )}

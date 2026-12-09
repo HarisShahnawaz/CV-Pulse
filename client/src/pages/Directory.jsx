@@ -469,7 +469,7 @@ export function Directory() {
               className={cn(
                 'px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer',
                 cityFilter === ''
-                  ? 'bg-teal-500/15 border-teal-500/40 text-accent-text'
+                  ? 'bg-accent-soft border-accent/40 text-accent-text'
                   : 'bg-surface-2 border-border text-muted hover:text-text'
               )}
             >
@@ -483,7 +483,7 @@ export function Directory() {
                 className={cn(
                   'px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer',
                   cityFilter === c
-                    ? 'bg-teal-500/15 border-teal-500/40 text-accent-text'
+                    ? 'bg-accent-soft border-accent/40 text-accent-text'
                     : 'bg-surface-2 border-border text-muted hover:text-text'
                 )}
               >
@@ -540,7 +540,7 @@ export function Directory() {
                         checked={isChecked}
                         onChange={() => toggleCheck(contact._id)}
                         aria-label={`Select ${contact.companyName}`}
-                        className="w-4 h-4 rounded border-border text-teal-500 focus:ring-teal-400 cursor-pointer"
+                        className="w-4 h-4 rounded border-border accent-accent focus:ring-accent cursor-pointer"
                       />
                     </div>
 
@@ -561,7 +561,7 @@ export function Directory() {
                       {contact.roleTags?.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {contact.roleTags.slice(0, 3).map((tag) => (
-                            <Chip key={tag} variant="teal">
+                            <Chip key={tag} variant="accent">
                               {tag}
                             </Chip>
                           ))}
@@ -577,7 +577,7 @@ export function Directory() {
                         <button
                           type="button"
                           onClick={() => handleCopyEmail(contact)}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-2 border border-border font-mono text-xs text-text hover:border-teal-500/40 cursor-pointer max-w-full"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-2 border border-border font-mono text-xs text-text hover:border-accent/40 cursor-pointer max-w-full"
                           title={`Click to copy ${contact.hrEmail}`}
                         >
                           <span className="truncate">{maskEmail(contact.hrEmail)}</span>
@@ -815,7 +815,7 @@ export function Directory() {
               {jobPreview.requirements?.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {jobPreview.requirements.map((req) => (
-                    <Chip key={req} variant="teal">
+                    <Chip key={req} variant="accent">
                       {req}
                     </Chip>
                   ))}

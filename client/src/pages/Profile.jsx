@@ -180,7 +180,7 @@ export function Profile() {
   return (
     <div className="max-w-4xl space-y-6 pb-16">
       <div className="border-b border-border pb-5 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-teal-500/12 border border-teal-500/25 text-accent-text flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-accent-soft border border-accent/25 text-accent-text flex items-center justify-center shrink-0">
           <User className="w-5 h-5" aria-hidden="true" />
         </div>
         <div>
@@ -244,7 +244,7 @@ export function Profile() {
                   className={cn(
                     'px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer',
                     targetRole === preset
-                      ? 'bg-teal-500/15 border-teal-500/40 text-accent-text'
+                      ? 'bg-accent-soft border-accent/40 text-accent-text'
                       : 'bg-surface-2 border-border text-muted hover:text-text'
                   )}
                 >
@@ -269,7 +269,7 @@ export function Profile() {
                     className={cn(
                       'px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer',
                       active
-                        ? 'bg-teal-500/15 border-teal-500/40 text-accent-text'
+                        ? 'bg-accent-soft border-accent/40 text-accent-text'
                         : 'bg-surface border-border text-muted hover:text-text'
                     )}
                   >
@@ -280,7 +280,7 @@ export function Profile() {
               {preferredCities
                 .filter((c) => !CITY_PRESETS.includes(c))
                 .map((city) => (
-                  <Chip key={city} variant="teal" className="py-1">
+                  <Chip key={city} variant="accent" className="py-1">
                     <span>{city}</span>
                     <button
                       type="button"
@@ -420,7 +420,7 @@ export function Profile() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 16 }}
-              className="fixed bottom-[calc(8rem+env(safe-area-inset-bottom))] sm:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface border border-teal-500/40 shadow-2xl px-4 py-3 flex items-center justify-between gap-3"
+              className="fixed bottom-[calc(8rem+env(safe-area-inset-bottom))] sm:bottom-5 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface border border-accent/40 shadow-2xl px-4 py-3 flex items-center justify-between gap-3"
             >
               <span className="text-xs font-medium text-text">
                 You have unsaved changes

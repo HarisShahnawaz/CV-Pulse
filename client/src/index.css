@@ -2,32 +2,40 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #F4F7F7;
+  --bg: #FAF7F4;
   --surface: #FFFFFF;
-  --surface-2: #EBF1F1;
-  --border: #DCE5E5;
-  --text: #0F1A1B;
-  --muted: #5B6B6D;
-  --accent-text: #0F766E;
-  --danger: #DC2626;
+  --surface-2: #F3EEE9;
+  --border: #E6DDD5;
+  --text: #16130F;
+  --muted: #6B645C;
+  --accent: #E8590C;
+  --accent-hover: #C2410C;
+  --accent-soft: rgba(232, 89, 12, 0.12);
+  --accent-text: #C2410C;
+  --on-accent: #FFFFFF;
+  --success: #15803D;
   --warning: #B45309;
-  --success: #047857;
-  --grid-line: rgba(15, 26, 27, 0.04);
-  --glow-opacity: 0.07;
+  --danger: #BE123C;
+  --grid-line: rgba(22, 19, 15, 0.04);
+  --glow-opacity: 0.08;
 }
 
 .dark {
-  --bg: #0B0F10;
-  --surface: #12181A;
-  --surface-2: #182123;
-  --border: #243033;
-  --text: #E8EEEE;
-  --muted: #8A9A9C;
-  --accent-text: #2DD4BF;
-  --danger: #F87171;
-  --warning: #FBBF24;
+  --bg: #0A0A0B;
+  --surface: #131315;
+  --surface-2: #1B1B1E;
+  --border: #2A2A2E;
+  --text: #F5F3F0;
+  --muted: #9A958E;
+  --accent: #FF6B1A;
+  --accent-hover: #FF8340;
+  --accent-soft: rgba(255, 107, 26, 0.12);
+  --accent-text: #FF8340;
+  --on-accent: #0A0A0B;
   --success: #34D399;
-  --grid-line: rgba(232, 238, 238, 0.04);
+  --warning: #FBBF24;
+  --danger: #F43F5E;
+  --grid-line: rgba(245, 243, 240, 0.04);
   --glow-opacity: 0.13;
 }
 
@@ -38,13 +46,12 @@
   --color-border: var(--border);
   --color-text: var(--text);
   --color-muted: var(--muted);
-  --color-accent-text: var(--accent-text);
 
-  --color-teal-300: #5EEAD4;
-  --color-teal-400: #2DD4BF;
-  --color-teal-500: #14B8A6;
-  --color-teal-600: #0D9488;
-  --color-teal-700: #0F766E;
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
 
   --color-danger: var(--danger);
   --color-warning: var(--warning);
@@ -59,8 +66,8 @@ body {
   min-height: 100dvh;
   background-color: var(--bg);
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.14), transparent 45%),
-    radial-gradient(circle at 88% 88%, rgba(100, 130, 136, 0.14), transparent 50%);
+    radial-gradient(circle at 12% 10%, rgba(255, 107, 26, 0.12), transparent 45%),
+    radial-gradient(circle at 88% 88%, rgba(154, 149, 142, 0.1), transparent 50%);
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
@@ -83,25 +90,29 @@ h4,
   background-size: 36px 36px;
 }
 
+.dark .cvp-primary-glow {
+  box-shadow: 0 8px 30px rgba(255, 107, 26, 0.25);
+}
+
 .cvp-glass {
   background-color: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(15, 26, 27, 0.1);
+  border: 1px solid rgba(22, 19, 15, 0.1);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.7),
-    0 8px 28px rgba(13, 148, 136, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    0 8px 28px rgba(232, 89, 12, 0.06);
 }
 
 .dark .cvp-glass {
-  background-color: rgba(18, 24, 26, 0.92);
+  background-color: rgba(19, 19, 21, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 8px 32px rgba(20, 184, 166, 0.1);
+    0 8px 32px rgba(255, 107, 26, 0.1);
 }
 
 @media (min-width: 640px) {
   .cvp-glass {
-    background-color: rgba(255, 255, 255, 0.7);
+    background-color: rgba(255, 255, 255, 0.74);
     -webkit-backdrop-filter: blur(24px);
     backdrop-filter: blur(24px);
   }

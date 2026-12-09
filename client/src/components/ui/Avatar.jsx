@@ -29,7 +29,7 @@ export function Avatar({ src, name, email, size = 'md', className }) {
   return (
     <div
       className={cn(
-        'rounded-full bg-teal-500/20 border border-teal-500/40 text-accent-text font-semibold flex items-center justify-center shrink-0',
+        'rounded-full bg-accent-soft border border-accent/40 text-accent-text font-semibold flex items-center justify-center shrink-0',
         sizeClass,
         className
       )}

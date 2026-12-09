@@ -69,7 +69,7 @@ export function Modal({ open, onClose, title, children, className }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] flex items-center justify-center rounded-xl text-muted hover:text-text hover:bg-surface-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60"
+                className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] flex items-center justify-center rounded-xl text-muted hover:text-text hover:bg-surface-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                 aria-label="Close dialog"
               >
                 <X className="w-4 h-4" />

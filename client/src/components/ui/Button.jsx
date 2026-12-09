@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn';
 
 const VARIANT_CLASSES = {
   primary:
-    'bg-gradient-to-b from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-600 text-[#042321] dark:text-[#041B19] font-semibold shadow-[0_0_0_1px_rgba(20,184,166,0.25),0_8px_24px_rgba(20,184,166,0.18)] border border-teal-400/30',
+    'bg-gradient-to-b from-accent-hover to-accent hover:from-accent-hover hover:to-accent-hover text-on-accent font-semibold cvp-primary-glow border border-accent/30',
   secondary:
     'bg-surface hover:bg-surface-2 text-text border border-border font-medium',
   ghost:
@@ -22,7 +22,7 @@ const SIZE_CLASSES = {
 function buttonClasses({ variant = 'primary', size = 'md', className } = {}) {
   return cn(
     'inline-flex items-center justify-center rounded-xl transition-colors cursor-pointer select-none',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
+    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg',
     'disabled:opacity-50 disabled:cursor-not-allowed',
     VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
     SIZE_CLASSES[size] || SIZE_CLASSES.md,
