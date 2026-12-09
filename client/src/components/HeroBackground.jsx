@@ -1,10 +1,23 @@
-import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { motion, useMotionValue, useSpring } from 'motion/react';
+import {
+  useInView,
+  useLowPower,
+} from '../hooks/useEffectCapabilities';
+import { EffectBoundary } from './effects/EffectBoundary';
+
+const LazyLiquidDistortion = lazy(() =>
+  import('./effects/LiquidDistortion').then((m) => ({
+    default: m.LiquidDistortion,
+  }))
+);
 
 export function HeroBackground() {
-  const prefersReduced = useReducedMotion();
+  const { prefersReduced, canUseWebGL } = useLowPower();
+  const { ref: viewRef, inView } = useInView({ rootMargin: '100px' });
   const imgRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
+  const [webglReady, setWebglReady] = useState(false);
 
   const rawX = useMotionValue(0);
   const rawY = useMotionValue(0);
@@ -40,6 +53,7 @@ export function HeroBackground() {
 
   return (
     <div
+      ref={viewRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
     >
@@ -48,7 +62,7 @@ export function HeroBackground() {
         animate={{ opacity: loaded || prefersReduced ? 1 : 0 }}
         transition={{ duration: 0.6, ease: 'easeOut' }}
         style={prefersReduced ? undefined : { x, y, scale: 1.06 }}
-        className="w-full h-full will-change-transform"
+        className="w-full h-full will-change-transform relative"
       >
         <picture>
           <source
@@ -67,9 +81,25 @@ export function HeroBackground() {
             decoding="async"
             onLoad={() => setLoaded(true)}
             alt=""
-            className="w-full h-full object-cover object-top sm:object-center"
+            className={`w-full h-full object-cover object-top sm:object-center transition-opacity duration-500 ${
+              webglReady ? 'opacity-0' : 'opacity-100'
+            }`}
           />
         </picture>
+
+        {canUseWebGL && inView && (
+          <div className="absolute inset-0">
+            <EffectBoundary fallback={null}>
+              <Suspense fallback={null}>
+                <LazyLiquidDistortion
+                  src="/images/bg-hero.webp"
+                  active={inView}
+                  onReady={() => setWebglReady(true)}
+                />
+              </Suspense>
+            </EffectBoundary>
+          </div>
+        )}
       </motion.div>
 
       {/* Dark theme gradient & warm accent soft-light tint */}
@@ -85,7 +115,7 @@ export function HeroBackground() {
         style={{ mixBlendMode: 'soft-light' }}
       />
 
-      {/* Light theme pale warm overlay (85-92%) */}
+      {/* Light theme pale warm overlay */}
       <div
         className="dark:hidden absolute inset-0"
         style={{

@@ -21,6 +21,7 @@ import {
   updateApplication,
 } from '../api/applications';
 import { getGmailConnectUrl } from '../api/gmail';
+import { VenomButton } from './effects/VenomButton';
 import { Button, Chip, Skeleton } from './ui';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
@@ -348,8 +349,7 @@ function ComposeEditor({
 
               <div className="px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] bg-surface-2 border-t border-border flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button
-                    variant="primary"
+                  <VenomButton
                     size="sm"
                     loading={sending}
                     disabled={!gmailConnected || quota?.remaining === 0 || regenerating}
@@ -357,7 +357,7 @@ function ComposeEditor({
                     onClick={handleSend}
                   >
                     {sending ? 'Sending...' : 'Send'}
-                  </Button>
+                  </VenomButton>
 
                   {isDirty && (
                     <Button

@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ShieldCheck, Sparkles } from 'lucide-react';
+import { AsciiScanner } from '../components/effects/AsciiScanner';
+import { VenomButton } from '../components/effects/VenomButton';
 import { HeroBackground } from '../components/HeroBackground';
 import { HeroVisual } from '../components/HeroVisual';
-import { Button, Chip, GlassCard, Highlight, ThemeToggle } from '../components/ui';
+import { Chip, GlassCard, Highlight, ThemeToggle } from '../components/ui';
 import { useAuthStore } from '../store/authStore';
 
 const STATS_STRIP = [
@@ -78,15 +80,14 @@ export function Login() {
             )}
 
             <div className="space-y-3 max-w-sm">
-              <Button
-                variant="primary"
+              <VenomButton
                 size="lg"
                 loading={isLoading}
                 onClick={handleSignIn}
                 className="w-full"
               >
                 {isLoading ? 'Redirecting to Google...' : 'Continue with Google'}
-              </Button>
+              </VenomButton>
               <div className="flex items-start gap-2 text-xs text-muted leading-relaxed">
                 <ShieldCheck className="w-4 h-4 text-accent-text shrink-0 mt-0.5" aria-hidden="true" />
                 <span>
@@ -94,6 +95,8 @@ export function Login() {
                 </span>
               </div>
             </div>
+
+            <AsciiScanner variant="strip" />
 
             <div className="flex flex-wrap gap-2 pt-2">
               {STATS_STRIP.map((label) => (

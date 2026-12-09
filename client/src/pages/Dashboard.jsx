@@ -17,6 +17,7 @@ import {
 import { motion } from 'motion/react';
 import { getApplicationStats } from '../api/applications';
 import { getLatestScore, scoreResume } from '../api/scores';
+import { VenomButton } from '../components/effects/VenomButton';
 import { HeroVisual } from '../components/HeroVisual';
 import { ScoreBreakdown } from '../components/ScoreBreakdown';
 import {
@@ -173,15 +174,14 @@ export function Dashboard() {
             </Button>
           )}
           {resume && (
-            <Button
-              variant="primary"
+            <VenomButton
               size="md"
               loading={scoring}
               onClick={handleRunScore}
               leftIcon={report ? RefreshCw : Sparkles}
             >
               {scoring ? 'Scoring CV...' : report ? 'Re-score' : 'Score My CV'}
-            </Button>
+            </VenomButton>
           )}
         </div>
       </div>
@@ -228,15 +228,14 @@ export function Dashboard() {
           title="Ready to score your primary CV"
           description={`We will evaluate "${resume.filename}" for "${activeRole}" using deterministic education/skill checks plus AI feedback on projects, ATS clarity, and links.`}
           action={
-            <Button
-              variant="primary"
+            <VenomButton
               size="lg"
               loading={scoring}
               onClick={handleRunScore}
               leftIcon={Sparkles}
             >
               {scoring ? 'Scoring CV...' : 'Score My CV'}
-            </Button>
+            </VenomButton>
           }
         />
       ) : (
