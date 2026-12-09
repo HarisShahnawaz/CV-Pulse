@@ -29,10 +29,7 @@ export function readThemeColors() {
   };
 }
 
-/**
- * Sets up a DPR-capped (<=2), ResizeObserver-backed, fps-throttled Canvas 2D loop
- * that automatically pauses when `active` is false or the browser tab is hidden.
- */
+
 export function setupCanvasLoop({
   canvas,
   onFrame,
@@ -40,9 +37,9 @@ export function setupCanvasLoop({
   fps = 60,
   active = true,
 }) {
-  if (!canvas) return () => {};
+  if (!canvas) return () => { };
   const ctx = canvas.getContext('2d');
-  if (!ctx) return () => {};
+  if (!ctx) return () => { };
 
   let rafId = null;
   let width = 0;
