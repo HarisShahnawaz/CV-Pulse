@@ -61,7 +61,8 @@ export function Directory() {
   const [cityFilter, setCityFilter] = useState('');
   const [roleFilter, setRoleFilter] = useState('');
   const [localSearch, setLocalSearch] = useState('');
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [pageState, setPageState] = useState({ key: '', page: 1 });
+  const [pagination, setPagination] = useState({ total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [reloadTick, setReloadTick] = useState(0);
 
@@ -94,10 +95,12 @@ export function Directory() {
   const [importingCsv, setImportingCsv] = useState(false);
 
   const effectiveSearch = (localSearch || searchQuery).trim();
+  const filterKey = `${cityFilter}|${roleFilter}|${effectiveSearch}`;
+  const page = pageState.key === filterKey ? pageState.page : 1;
 
   useEffect(() => {
     let active = true;
-    const params = {};
+    const params = { page, limit: PAGE_SIZE };
     if (cityFilter) params.city = cityFilter;
     if (roleFilter) params.roleTag = roleFilter;
     if (effectiveSearch) params.q = effectiveSearch;
@@ -107,9 +110,12 @@ export function Directory() {
         if (!active) return;
         setContacts(data.contacts || []);
         setFilterOptions(data.filters || { cities: [], roleTags: [] });
-        setVisibleCount(PAGE_SIZE);
+        setPagination({
+          total: data.total ?? (data.contacts || []).length,
+          totalPages: data.totalPages ?? 1,
+        });
         if (!cityFilter && !roleFilter && !effectiveSearch) {
-          setCounts({ directory: (data.contacts || []).length });
+          setCounts({ directory: data.total ?? (data.contacts || []).length });
         }
       })
       .catch((err) => {
@@ -126,7 +132,7 @@ export function Directory() {
     return () => {
       active = false;
     };
-  }, [cityFilter, roleFilter, effectiveSearch, reloadTick, addToast, setCounts]);
+  }, [cityFilter, roleFilter, effectiveSearch, page, reloadTick, addToast, setCounts]);
 
   const activeRole = useMemo(
     () => user?.targetRole?.trim() || 'Software Engineer (Fresher)',
@@ -396,7 +402,7 @@ export function Directory() {
     }
   }
 
-  const visibleContacts = contacts.slice(0, visibleCount);
+  const visibleContacts = contacts;
 
   return (
     <div className="space-y-5">
@@ -653,14 +659,36 @@ export function Directory() {
             );
           })}
 
-          {visibleCount < contacts.length && (
-            <div className="flex justify-center pt-2">
-              <Button
-                variant="secondary"
-                onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-              >
-                Load more ({contacts.length - visibleCount} remaining)
-              </Button>
+          {pagination.totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <p className="text-xs text-muted">
+                Page {page} of {pagination.totalPages} ({pagination.total} contacts)
+              </p>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page <= 1}
+                  onClick={() =>
+                    setPageState({ key: filterKey, page: Math.max(1, page - 1) })
+                  }
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page >= pagination.totalPages}
+                  onClick={() =>
+                    setPageState({
+                      key: filterKey,
+                      page: Math.min(pagination.totalPages, page + 1),
+                    })
+                  }
+                >
+                  Next
+                </Button>
+              </div>
             </div>
           )}
         </div>

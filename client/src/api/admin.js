@@ -10,6 +10,11 @@ export async function approveContact(id) {
   return data.contact;
 }
 
+export async function approveContactsBulk(ids) {
+  const { data } = await api.post('/admin/contacts/approve-bulk', { ids });
+  return data;
+}
+
 export async function rejectContact(id) {
   const { data } = await api.post(`/admin/contacts/${id}/reject`);
   return data;

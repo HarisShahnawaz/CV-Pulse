@@ -35,6 +35,8 @@ const listQuerySchema = z.object({
   city: z.string().trim().max(80).optional(),
   roleTag: z.string().trim().max(80).optional(),
   q: z.string().trim().max(120).optional(),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(15),
 });
 
 const createContactSchema = z.object({

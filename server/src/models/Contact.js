@@ -35,6 +35,11 @@ const contactSchema = new mongoose.Schema(
       default: 'pending',
       index: true,
     },
+    checkResult: {
+      type: String,
+      enum: ['', 'found', 'not found', 'dead domain'],
+      default: '',
+    },
     reports: { type: [reportSchema], default: [] },
     lastVerifiedAt: { type: Date },
     addedBy: {

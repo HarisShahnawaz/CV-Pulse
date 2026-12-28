@@ -38,7 +38,7 @@ function escapeRegex(value) {
 
 export async function listContacts(req, res, next) {
   try {
-    const { city, roleTag, q } = req.query;
+    const { city, roleTag, q, page = 1, limit = 15 } = req.query;
     const hiddenIds = req.user.hiddenContacts || [];
 
     const visibilityFilter = {
@@ -70,15 +70,23 @@ export async function listContacts(req, res, next) {
     }
 
     const filter = andClauses.length === 1 ? visibilityFilter : { $and: andClauses };
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeLimit = Math.min(50, Math.max(1, Number(limit) || 15));
+    const skip = (safePage - 1) * safeLimit;
 
-    const [contacts, cities, roleTags] = await Promise.all([
-      Contact.find(filter).sort({ createdAt: -1 }).limit(200),
+    const [contacts, total, cities, roleTags] = await Promise.all([
+      Contact.find(filter).sort({ createdAt: -1 }).skip(skip).limit(safeLimit),
+      Contact.countDocuments(filter),
       Contact.distinct('city', visibilityFilter),
       Contact.distinct('roleTags', visibilityFilter),
     ]);
 
     res.json({
       contacts,
+      total,
+      page: safePage,
+      limit: safeLimit,
+      totalPages: Math.max(1, Math.ceil(total / safeLimit)),
       filters: {
         cities: cities.filter(Boolean).sort(),
         roleTags: roleTags.filter(Boolean).sort(),

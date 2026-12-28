@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   adminOptOutContact,
   approveContact,
+  approveContactsBulk,
   deleteAdminContact,
   dismissReports,
   listAdminContacts,
@@ -57,9 +58,17 @@ const optOutBodySchema = z
   })
   .optional();
 
+const bulkIdsSchema = z.object({
+  ids: z
+    .array(z.string().regex(/^[0-9a-fA-F]{24}$/, 'Invalid contact ID'))
+    .min(1, 'Select at least one contact')
+    .max(200),
+});
+
 router.use(requireAuth, requireAdmin);
 
 router.get('/contacts', validate({ query: listAdminQuerySchema }), listAdminContacts);
+router.post('/contacts/approve-bulk', validate({ body: bulkIdsSchema }), approveContactsBulk);
 router.post('/contacts/:id/approve', validate({ params: idParamSchema }), approveContact);
 router.post('/contacts/:id/reject', validate({ params: idParamSchema }), rejectContact);
 router.post(

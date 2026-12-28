@@ -2,9 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { isAdminEmail, requireAdmin } from '../src/middleware/admin.js';
 import {
   approveContact,
+  approveContactsBulk,
   dismissReports,
   rejectContact,
 } from '../src/controllers/adminController.js';
+import { classifyContactRow } from '../src/scripts/checkAndImportContacts.js';
 import {
   createContact,
   listContacts,
@@ -75,9 +77,11 @@ describe('contact moderation & per-user reporting', () => {
   it('filters directory to approved contacts + own pending contacts excluding hiddenContacts', async () => {
     const findChain = {
       sort: vi.fn().mockReturnThis(),
+      skip: vi.fn().mockReturnThis(),
       limit: vi.fn().mockResolvedValue([]),
     };
     const findSpy = vi.spyOn(Contact, 'find').mockReturnValue(findChain);
+    vi.spyOn(Contact, 'countDocuments').mockResolvedValue(25);
     vi.spyOn(Contact, 'distinct').mockResolvedValue([]);
 
     const res = { json: vi.fn() };
@@ -86,13 +90,23 @@ describe('contact moderation & per-user reporting', () => {
     await listContacts(
       {
         user: { _id: 'user-1', hiddenContacts: ['hidden-1'] },
-        query: {},
+        query: { page: 2, limit: 10 },
       },
       res,
       next
     );
 
     expect(next).not.toHaveBeenCalled();
+    expect(findChain.skip).toHaveBeenCalledWith(10);
+    expect(findChain.limit).toHaveBeenCalledWith(10);
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        total: 25,
+        page: 2,
+        limit: 10,
+        totalPages: 3,
+      })
+    );
     expect(findSpy).toHaveBeenCalledWith({
       _id: { $nin: ['hidden-1'] },
       $or: [
@@ -173,5 +187,60 @@ describe('contact moderation & per-user reporting', () => {
 
     await rejectContact({ params: { id: 'c1' } }, res, next);
     expect(contactDoc.deleteOne).toHaveBeenCalledTimes(1);
+  });
+
+  it('approveContactsBulk approves selected pending contacts', async () => {
+    const updateSpy = vi
+      .spyOn(Contact, 'updateMany')
+      .mockResolvedValue({ modifiedCount: 2 });
+
+    const res = { json: vi.fn() };
+    const next = vi.fn();
+
+    await approveContactsBulk({ body: { ids: ['c1', 'c2'] } }, res, next);
+
+    expect(next).not.toHaveBeenCalled();
+    expect(updateSpy).toHaveBeenCalledWith(
+      { _id: { $in: ['c1', 'c2'] }, status: 'pending' },
+      expect.objectContaining({
+        $set: expect.objectContaining({ status: 'active' }),
+      })
+    );
+    expect(res.json).toHaveBeenCalledWith({ approved: 2 });
+  });
+
+  it('classifyContactRow marks found, not found, and dead domain accurately', async () => {
+    const deadRes = await classifyContactRow(
+      { hrEmail: 'hr@dead-domain.invalid', website: 'https://dead-domain.invalid' },
+      {
+        resolver: { resolveMx: async () => [] },
+        fetchPage: async () => '',
+      }
+    );
+    expect(deadRes).toBe('dead domain');
+
+    const foundRes = await classifyContactRow(
+      {
+        hrEmail: 'careers@acme.pk',
+        careersUrl: 'https://acme.pk/careers',
+      },
+      {
+        resolver: { resolveMx: async () => [{ exchange: 'mx.acme.pk', priority: 10 }] },
+        fetchPage: async () => '<html>Apply at <a href="mailto:careers@acme.pk">email</a></html>',
+      }
+    );
+    expect(foundRes).toBe('found');
+
+    const notFoundRes = await classifyContactRow(
+      {
+        hrEmail: 'careers@acme.pk',
+        careersUrl: 'https://acme.pk/careers',
+      },
+      {
+        resolver: { resolveMx: async () => [{ exchange: 'mx.acme.pk', priority: 10 }] },
+        fetchPage: async () => '<html>No email listed here</html>',
+      }
+    );
+    expect(notFoundRes).toBe('not found');
   });
 });

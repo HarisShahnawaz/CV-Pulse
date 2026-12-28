@@ -63,6 +63,22 @@ export async function approveContact(req, res, next) {
   }
 }
 
+export async function approveContactsBulk(req, res, next) {
+  try {
+    const { ids } = req.body;
+    const result = await Contact.updateMany(
+      { _id: { $in: ids }, status: 'pending' },
+      { $set: { status: 'active', lastVerifiedAt: new Date() } }
+    );
+
+    res.json({
+      approved: result.modifiedCount ?? result.nModified ?? 0,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function rejectContact(req, res, next) {
   try {
     const contact = await Contact.findById(req.params.id);

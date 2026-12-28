@@ -9,7 +9,8 @@
     "start": "node src/server.js",
     "test": "vitest run",
     "seed:contacts": "node src/scripts/seedContacts.js",
-    "migrate:contacts-pending": "node src/scripts/markExistingContactsPending.js"
+    "migrate:contacts-pending": "node src/scripts/markExistingContactsPending.js",
+    "check:contacts": "node src/scripts/checkAndImportContacts.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

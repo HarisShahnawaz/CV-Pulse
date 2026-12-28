@@ -15,6 +15,7 @@ import {
 import {
   adminOptOutContact,
   approveContact,
+  approveContactsBulk,
   deleteAdminContact,
   dismissContactReports,
   listAdminContacts,
@@ -43,6 +44,12 @@ const STATUS_VARIANT = {
   opted_out: 'neutral',
 };
 
+const CHECK_VARIANT = {
+  found: 'success',
+  'not found': 'warning',
+  'dead domain': 'danger',
+};
+
 function safeHttpUrl(url) {
   if (!url) return null;
   return /^https?:\/\//i.test(url.trim()) ? url.trim() : null;
@@ -56,6 +63,8 @@ export function Admin() {
   const [contacts, setContacts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkApproving, setBulkApproving] = useState(false);
   const [reloadTick, setReloadTick] = useState(0);
 
   const [editTarget, setEditTarget] = useState(null);
@@ -83,7 +92,10 @@ export function Admin() {
     });
     listAdminContacts({ tab, q: search.trim() })
       .then((list) => {
-        if (active) setContacts(list);
+        if (active) {
+          setContacts(list);
+          setSelectedIds([]);
+        }
       })
       .catch((err) => {
         if (active) {
@@ -101,6 +113,41 @@ export function Admin() {
       active = false;
     };
   }, [tab, search, reloadTick, addToast]);
+
+  function toggleSelected(id) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  }
+
+  function toggleSelectAllPending() {
+    if (selectedIds.length === contacts.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(contacts.map((c) => c._id));
+    }
+  }
+
+  async function handleBulkApprove() {
+    if (selectedIds.length === 0) return;
+    setBulkApproving(true);
+    try {
+      const res = await approveContactsBulk(selectedIds);
+      addToast({
+        type: 'success',
+        message: `Approved ${res.approved} contact(s).`,
+      });
+      setSelectedIds([]);
+      setReloadTick((t) => t + 1);
+    } catch (err) {
+      addToast({
+        type: 'error',
+        message: err.friendlyMessage || 'Failed to bulk approve contacts.',
+      });
+    } finally {
+      setBulkApproving(false);
+    }
+  }
 
   async function handleApprove(contact) {
     setBusyId(contact._id);
@@ -310,6 +357,30 @@ export function Admin() {
         </div>
       </div>
 
+      {tab === 'pending' && contacts.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-2.5">
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-text cursor-pointer">
+            <input
+              type="checkbox"
+              checked={contacts.length > 0 && selectedIds.length === contacts.length}
+              onChange={toggleSelectAllPending}
+              className="w-4 h-4 rounded border-border accent-accent focus:ring-accent cursor-pointer"
+            />
+            Select all ({contacts.length})
+          </label>
+          <Button
+            variant="primary"
+            size="sm"
+            loading={bulkApproving}
+            disabled={selectedIds.length === 0}
+            leftIcon={Check}
+            onClick={handleBulkApprove}
+          >
+            Approve Selected ({selectedIds.length})
+          </Button>
+        </div>
+      )}
+
       {loading ? (
         <Card className="divide-y divide-border">
           <SkeletonRow />
@@ -337,25 +408,42 @@ export function Admin() {
             return (
               <Card key={contact._id} className="p-4 space-y-3">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-sm font-semibold text-text">
-                        {contact.companyName}
-                      </h2>
-                      <Chip variant="neutral">
-                        <MapPin className="w-3 h-3" aria-hidden="true" />
-                        {contact.city}
-                      </Chip>
-                      <Chip variant={STATUS_VARIANT[contact.status] || 'neutral'}>
-                        {contact.status}
-                      </Chip>
-                      {contact.reports?.length > 0 && (
-                        <Chip variant="warning">
-                          <Flag className="w-3 h-3" aria-hidden="true" />
-                          {contact.reports.length} report{contact.reports.length > 1 ? 's' : ''}
+                  <div className="flex items-start gap-3 min-w-0">
+                    {tab === 'pending' && (
+                      <div className="flex items-center justify-center min-w-8 min-h-8 pt-0.5">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(contact._id)}
+                          onChange={() => toggleSelected(contact._id)}
+                          aria-label={`Select ${contact.companyName}`}
+                          className="w-4 h-4 rounded border-border accent-accent focus:ring-accent cursor-pointer"
+                        />
+                      </div>
+                    )}
+                    <div className="space-y-1.5 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-sm font-semibold text-text">
+                          {contact.companyName}
+                        </h2>
+                        <Chip variant="neutral">
+                          <MapPin className="w-3 h-3" aria-hidden="true" />
+                          {contact.city}
                         </Chip>
-                      )}
-                    </div>
+                        <Chip variant={STATUS_VARIANT[contact.status] || 'neutral'}>
+                          {contact.status}
+                        </Chip>
+                        {contact.checkResult && (
+                          <Chip variant={CHECK_VARIANT[contact.checkResult] || 'neutral'}>
+                            {contact.checkResult}
+                          </Chip>
+                        )}
+                        {contact.reports?.length > 0 && (
+                          <Chip variant="warning">
+                            <Flag className="w-3 h-3" aria-hidden="true" />
+                            {contact.reports.length} report{contact.reports.length > 1 ? 's' : ''}
+                          </Chip>
+                        )}
+                      </div>
 
                     <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
                       <span className="font-mono text-text">{contact.hrEmail}</span>
@@ -392,6 +480,7 @@ export function Admin() {
                         ))}
                       </ul>
                     )}
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
