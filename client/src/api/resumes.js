@@ -23,4 +23,24 @@ export async function deleteResume(id) {
   const { data } = await api.delete(`/resumes/${id}`);
   return data;
 }
+
+export async function getFixContext(id) {
+  const { data } = await api.get(`/resumes/${id}/fix-context`);
+  return data;
+}
+
+export async function previewFixedCv(id, payload) {
+  const { data } = await api.post(`/resumes/${id}/fix-preview`, payload);
+  return data;
+}
+
+export async function applyFixedCv(id, payload) {
+  const { data } = await api.post(`/resumes/${id}/fix-apply`, payload);
+  return data;
+}
+
+export function getResumeDownloadUrl(id, format = 'pdf') {
+  const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  return `${baseURL}/resumes/${id}/download?format=${format}`;
+}
 //check

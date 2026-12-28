@@ -1,8 +1,19 @@
+import crypto from 'node:crypto';
+import fsPromises from 'node:fs/promises';
+import path from 'node:path';
 import { AppError } from '../middleware/error.js';
-import { safeRemoveFile, validateMagicBytes } from '../middleware/upload.js';
+import { safeRemoveFile, UPLOADS_DIR, validateMagicBytes } from '../middleware/upload.js';
 import { Resume } from '../models/Resume.js';
 import { ScoreReport } from '../models/ScoreReport.js';
+import {
+  buildFixContext,
+  buildPlainTextCv,
+  generateAtsDocxBuffer,
+  generateAtsPdfBuffer,
+  rewriteCvWithAI,
+} from '../services/cvFixer.js';
 import { extractTextFromFile, parseResumeWithAI } from '../services/resumeParser.js';
+import { hashProfile, hashText, scoreResume } from '../services/scoring.js';
 
 export async function uploadResume(req, res, next) {
   const filePath = req.file?.path;
@@ -107,6 +118,203 @@ export async function deleteResume(req, res, next) {
     }
 
     res.json({ message: 'Resume deleted', promotedId });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getFixContext(req, res, next) {
+  try {
+    const resume = await Resume.findOne({
+      _id: req.params.id,
+      userId: req.user._id,
+    }).select('+rawText');
+
+    if (!resume) {
+      throw new AppError(404, 'Resume not found', 'NOT_FOUND');
+    }
+
+    const report = await ScoreReport.findOne({
+      userId: req.user._id,
+      resumeId: resume._id,
+    }).sort({ createdAt: -1 });
+
+    const context = buildFixContext({
+      user: req.user,
+      resume,
+      report,
+    });
+
+    res.json({
+      resume,
+      report: report || null,
+      ...context,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function previewFixedCv(req, res, next) {
+  try {
+    const resume = await Resume.findOne({
+      _id: req.params.id,
+      userId: req.user._id,
+    }).select('+rawText');
+
+    if (!resume) {
+      throw new AppError(404, 'Resume not found', 'NOT_FOUND');
+    }
+
+    const report = await ScoreReport.findOne({
+      userId: req.user._id,
+      resumeId: resume._id,
+    }).sort({ createdAt: -1 });
+
+    const { before, after } = await rewriteCvWithAI({
+      user: req.user,
+      resume,
+      report,
+      targetRole: req.body?.targetRole,
+      missingDetails: req.body?.missingDetails || {},
+      confirmedSkills: req.body?.confirmedSkills || [],
+    });
+
+    res.json({ before, after });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function applyFixedCv(req, res, next) {
+  let savedPdfPath = null;
+  try {
+    const originalResume = await Resume.findOne({
+      _id: req.params.id,
+      userId: req.user._id,
+    });
+
+    if (!originalResume) {
+      throw new AppError(404, 'Resume not found', 'NOT_FOUND');
+    }
+
+    const oldReport = await ScoreReport.findOne({
+      userId: req.user._id,
+      resumeId: originalResume._id,
+    }).sort({ createdAt: -1 });
+
+    const editedCv = req.body.cv;
+    const role =
+      req.body.targetRole?.trim() ||
+      oldReport?.targetRole ||
+      req.user.targetRole?.trim() ||
+      'Software Engineer (Fresher)';
+
+    const pdfBuffer = await generateAtsPdfBuffer({
+      user: req.user,
+      cv: editedCv,
+    });
+    const rawText = buildPlainTextCv({ user: req.user, cv: editedCv });
+
+    savedPdfPath = path.join(UPLOADS_DIR, `${crypto.randomUUID()}.pdf`);
+    await fsPromises.writeFile(savedPdfPath, pdfBuffer);
+
+    const baseName = originalResume.filename.replace(/\.(pdf|docx)$/i, '');
+    const newFilename = `${baseName}-fixed.pdf`;
+
+    const newResume = await Resume.create({
+      userId: req.user._id,
+      filename: newFilename,
+      mimeType: 'application/pdf',
+      filePath: savedPdfPath,
+      rawText,
+      parsed: editedCv,
+      isPrimary: false,
+    });
+
+    const scored = await scoreResume({
+      user: req.user,
+      resume: newResume,
+      targetRole: role,
+    });
+
+    const newReport = await ScoreReport.create({
+      userId: req.user._id,
+      resumeId: newResume._id,
+      targetRole: scored.targetRole,
+      textHash: hashText(rawText),
+      profileHash: hashProfile(req.user, role),
+      overall: scored.overall,
+      breakdown: scored.breakdown,
+      strengths: scored.strengths,
+      gaps: scored.gaps,
+      fixes: scored.fixes,
+      modelUsed: scored.modelUsed,
+    });
+
+    res.status(201).json({
+      newResume,
+      oldReport: oldReport || null,
+      newReport,
+    });
+  } catch (err) {
+    await safeRemoveFile(savedPdfPath);
+    next(err);
+  }
+}
+
+export async function downloadResume(req, res, next) {
+  try {
+    const resume = await Resume.findOne({
+      _id: req.params.id,
+      userId: req.user._id,
+    }).select('+filePath');
+
+    if (!resume) {
+      throw new AppError(404, 'Resume not found', 'NOT_FOUND');
+    }
+
+    const format = req.query.format === 'docx' ? 'docx' : 'pdf';
+    const baseName = resume.filename
+      .replace(/\.(pdf|docx)$/i, '')
+      .replace(/[^a-zA-Z0-9._-]/g, '_');
+
+    if (format === 'docx') {
+      const buffer = await generateAtsDocxBuffer({
+        user: req.user,
+        cv: resume.parsed || {},
+      });
+      res.setHeader(
+        'Content-Type',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      );
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${baseName}.docx"`
+      );
+      return res.send(buffer);
+    }
+
+    if (resume.mimeType === 'application/pdf' && resume.filePath) {
+      const buffer = await fsPromises.readFile(resume.filePath);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="${baseName}.pdf"`
+      );
+      return res.send(buffer);
+    }
+
+    const buffer = await generateAtsPdfBuffer({
+      user: req.user,
+      cv: resume.parsed || {},
+    });
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${baseName}.pdf"`
+    );
+    return res.send(buffer);
   } catch (err) {
     next(err);
   }

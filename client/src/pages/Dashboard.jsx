@@ -21,6 +21,7 @@ import { AsciiScanner } from '../components/effects/AsciiScanner';
 import { DitherBurst } from '../components/effects/DitherBurst';
 import { EffectBoundary } from '../components/effects/EffectBoundary';
 import { VenomButton } from '../components/effects/VenomButton';
+import { FixCvModal } from '../components/FixCvModal';
 import { HeroVisual } from '../components/HeroVisual';
 import { ScoreBreakdown } from '../components/ScoreBreakdown';
 import {
@@ -75,6 +76,7 @@ export function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [scoring, setScoring] = useState(false);
   const [revealBurst, setRevealBurst] = useState(false);
+  const [fixOpen, setFixOpen] = useState(false);
   const [resume, setResume] = useState(null);
   const [report, setReport] = useState(null);
   const [stats, setStats] = useState({
@@ -267,18 +269,22 @@ export function Dashboard() {
                 />
               </EffectBoundary>
               <ScoreRing score={report.overall} />
-              <div className="mt-5 pt-4 border-t border-border w-full text-center space-y-1">
+              <div className="mt-5 pt-4 border-t border-border w-full text-center space-y-2.5">
                 <p className="text-xs text-muted">
                   Scored for{' '}
                   <span className="font-medium text-text">
                     {report.targetRole}
                   </span>
                 </p>
-                {report.modelUsed && (
-                  <p className="text-[11px] text-muted/80">
-                    Model: {report.modelUsed}
-                  </p>
-                )}
+                <Button
+                  variant="primary"
+                  size="sm"
+                  leftIcon={Wrench}
+                  onClick={() => setFixOpen(true)}
+                  className="w-full"
+                >
+                  Fix My CV
+                </Button>
               </div>
             </GlassCard>
 
@@ -395,6 +401,12 @@ export function Dashboard() {
           <ScoreBreakdown report={report} />
         </div>
       )}
+      <FixCvModal
+        open={fixOpen}
+        onClose={() => setFixOpen(false)}
+        resume={resume}
+        targetRole={activeRole}
+      />
     </div>
   );
 }

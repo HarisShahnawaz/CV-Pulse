@@ -3,7 +3,13 @@ import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../../lib/cn';
 
-export function Modal({ open, onClose, title, children, className }) {
+const SIZE_CLASSES = {
+  md: 'sm:max-w-xl',
+  lg: 'sm:max-w-2xl',
+  xl: 'sm:max-w-4xl',
+};
+
+export function Modal({ open, onClose, title, size = 'md', children, className }) {
   const panelRef = useRef(null);
 
   useEffect(() => {
@@ -60,11 +66,12 @@ export function Modal({ open, onClose, title, children, className }) {
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className={cn(
-              'relative z-10 w-full sm:max-w-xl max-h-[90dvh] cvp-glass rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden focus:outline-none',
+              'relative z-10 w-full max-h-[90dvh] bg-surface border border-border rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden focus:outline-none',
+              SIZE_CLASSES[size] || SIZE_CLASSES.md,
               className
             )}
           >
-            <div className="flex items-center justify-between px-5 py-4 border-b border-border">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border bg-surface-2/50 shrink-0">
               <h2 className="text-base font-semibold text-text">{title}</h2>
               <button
                 type="button"
