@@ -11,6 +11,11 @@ const SIZE_CLASSES = {
 
 export function Modal({ open, onClose, title, size = 'md', children, className }) {
   const panelRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -24,7 +29,7 @@ export function Modal({ open, onClose, title, size = 'md', children, className }
 
     function handleKeyDown(e) {
       if (e.key === 'Escape') {
-        onClose?.();
+        onCloseRef.current?.();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -37,7 +42,7 @@ export function Modal({ open, onClose, title, size = 'md', children, className }
         prevFocus.focus();
       }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   return (
     <AnimatePresence>
