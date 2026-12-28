@@ -1,11 +1,15 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { api } from './api/axios';
 import { Layout } from './components/Layout';
 import { AdminRoute, ProtectedRoute } from './components/ProtectedRoute';
 import { Skeleton } from './components/ui';
 
 const Landing = lazy(() =>
   import('./pages/Landing').then((m) => ({ default: m.Landing }))
+);
+const Privacy = lazy(() =>
+  import('./pages/Privacy').then((m) => ({ default: m.Privacy }))
 );
 const Admin = lazy(() =>
   import('./pages/Admin').then((m) => ({ default: m.Admin }))
@@ -53,12 +57,35 @@ function LoginRedirect() {
   return <Navigate to={`/${search}`} replace />;
 }
 
+function PageviewTracker() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    let isNewDailyVisitor = false;
+    try {
+      if (window.localStorage.getItem('cvp_visit_day') !== today) {
+        window.localStorage.setItem('cvp_visit_day', today);
+        isNewDailyVisitor = true;
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    api.post('/analytics/pageview', { isNewDailyVisitor }).catch(() => {});
+  }, [pathname]);
+
+  return null;
+}
+
 export function App() {
   return (
     <BrowserRouter>
+      <PageviewTracker />
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<Landing />} />
+          <Route path="/privacy" element={<Privacy />} />
           <Route path="/login" element={<LoginRedirect />} />
 
           <Route element={<ProtectedRoute />}>

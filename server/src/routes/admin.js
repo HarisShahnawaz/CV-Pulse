@@ -6,11 +6,21 @@ import {
   approveContactsBulk,
   deleteAdminContact,
   dismissReports,
+  getAdminTraffic,
   listAdminContacts,
+  listAdminFeedback,
+  listAdminHistory,
+  listAdminUsers,
   rejectContact,
+  resolveAdminFeedback,
   updateAdminContact,
+  updateUserRole,
+  updateUserStatus,
 } from '../controllers/adminController.js';
-import { requireAdmin } from '../middleware/admin.js';
+import {
+  requireModeratorOrAdmin,
+  requireSuperAdmin,
+} from '../middleware/admin.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 
@@ -65,27 +75,133 @@ const bulkIdsSchema = z.object({
     .max(200),
 });
 
-router.use(requireAuth, requireAdmin);
+const listUsersQuerySchema = z.object({
+  q: z.string().trim().max(120).optional().default(''),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(15),
+});
 
-router.get('/contacts', validate({ query: listAdminQuerySchema }), listAdminContacts);
-router.post('/contacts/approve-bulk', validate({ body: bulkIdsSchema }), approveContactsBulk);
-router.post('/contacts/:id/approve', validate({ params: idParamSchema }), approveContact);
-router.post('/contacts/:id/reject', validate({ params: idParamSchema }), rejectContact);
+const userRoleSchema = z.object({
+  role: z.enum(['user', 'moderator', 'super_admin']),
+});
+
+const userStatusSchema = z.object({
+  status: z.enum(['active', 'suspended']),
+});
+
+const listHistoryQuerySchema = z.object({
+  user: z.string().trim().max(120).optional().default(''),
+  type: z.string().trim().max(60).optional().default(''),
+  from: z.string().trim().max(40).optional().default(''),
+  to: z.string().trim().max(40).optional().default(''),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+
+const trafficQuerySchema = z.object({
+  days: z.coerce.number().int().refine((v) => v === 7 || v === 30).default(7),
+});
+
+const feedbackQuerySchema = z.object({
+  status: z.enum(['all', 'open', 'resolved']).optional().default('all'),
+  q: z.string().trim().max(120).optional().default(''),
+});
+
+router.use(requireAuth);
+
+router.get(
+  '/contacts',
+  requireModeratorOrAdmin,
+  validate({ query: listAdminQuerySchema }),
+  listAdminContacts
+);
+router.post(
+  '/contacts/approve-bulk',
+  requireModeratorOrAdmin,
+  validate({ body: bulkIdsSchema }),
+  approveContactsBulk
+);
+router.post(
+  '/contacts/:id/approve',
+  requireModeratorOrAdmin,
+  validate({ params: idParamSchema }),
+  approveContact
+);
+router.post(
+  '/contacts/:id/reject',
+  requireModeratorOrAdmin,
+  validate({ params: idParamSchema }),
+  rejectContact
+);
 router.post(
   '/contacts/:id/opt-out',
+  requireModeratorOrAdmin,
   validate({ params: idParamSchema, body: optOutBodySchema }),
   adminOptOutContact
 );
 router.post(
   '/contacts/:id/dismiss-reports',
+  requireModeratorOrAdmin,
   validate({ params: idParamSchema }),
   dismissReports
 );
 router.put(
   '/contacts/:id',
+  requireModeratorOrAdmin,
   validate({ params: idParamSchema, body: updateContactSchema }),
   updateAdminContact
 );
-router.delete('/contacts/:id', validate({ params: idParamSchema }), deleteAdminContact);
+router.delete(
+  '/contacts/:id',
+  requireModeratorOrAdmin,
+  validate({ params: idParamSchema }),
+  deleteAdminContact
+);
+
+router.get(
+  '/users',
+  requireSuperAdmin,
+  validate({ query: listUsersQuerySchema }),
+  listAdminUsers
+);
+router.patch(
+  '/users/:id/role',
+  requireSuperAdmin,
+  validate({ params: idParamSchema, body: userRoleSchema }),
+  updateUserRole
+);
+router.patch(
+  '/users/:id/status',
+  requireSuperAdmin,
+  validate({ params: idParamSchema, body: userStatusSchema }),
+  updateUserStatus
+);
+
+router.get(
+  '/history',
+  requireSuperAdmin,
+  validate({ query: listHistoryQuerySchema }),
+  listAdminHistory
+);
+
+router.get(
+  '/traffic',
+  requireSuperAdmin,
+  validate({ query: trafficQuerySchema }),
+  getAdminTraffic
+);
+
+router.get(
+  '/feedback',
+  requireModeratorOrAdmin,
+  validate({ query: feedbackQuerySchema }),
+  listAdminFeedback
+);
+router.patch(
+  '/feedback/:id/resolve',
+  requireModeratorOrAdmin,
+  validate({ params: idParamSchema }),
+  resolveAdminFeedback
+);
 
 export default router;

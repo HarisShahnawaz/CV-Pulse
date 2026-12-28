@@ -6,6 +6,7 @@ import { User } from '../models/User.js';
 import { AUTH_COOKIE_NAME } from '../middleware/auth.js';
 import { serializeUser } from '../middleware/admin.js';
 import { AppError } from '../middleware/error.js';
+import { logActivity } from '../services/activityLog.js';
 
 const OAUTH_STATE_COOKIE = 'cvp_oauth_state';
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
@@ -124,6 +125,7 @@ export async function handleGoogleAuthPost(req, res, next) {
 
     const user = await exchangeGoogleCode(code);
     issueAuthCookie(res, user._id);
+    await logActivity({ type: 'login', user, result: 'success' });
     return res.json({ user: serializeUser(user) });
   } catch (err) {
     next(err);
@@ -147,6 +149,7 @@ export async function googleCallback(req, res) {
   try {
     const user = await exchangeGoogleCode(String(code));
     issueAuthCookie(res, user._id);
+    await logActivity({ type: 'login', user, result: 'success' });
     return res.redirect(`${env.CLIENT_URL}/dashboard`);
   } catch {
     return res.redirect(`${env.CLIENT_URL}/login?error=oauth_failed`);

@@ -39,3 +39,43 @@ export async function deleteAdminContact(id) {
   const { data } = await api.delete(`/admin/contacts/${id}`);
   return data;
 }
+
+export async function listAdminUsers(params = {}) {
+  const { data } = await api.get('/admin/users', { params });
+  return data;
+}
+
+export async function updateAdminUserRole(id, role) {
+  const { data } = await api.patch(`/admin/users/${id}/role`, { role });
+  return data.user;
+}
+
+export async function updateAdminUserStatus(id, status) {
+  const { data } = await api.patch(`/admin/users/${id}/status`, { status });
+  return data.user;
+}
+
+export async function listAdminHistory(params = {}) {
+  const { data } = await api.get('/admin/history', { params });
+  return data;
+}
+
+export async function getAdminTraffic(days = 7) {
+  const { data } = await api.get('/admin/traffic', { params: { days } });
+  return data;
+}
+
+export async function listAdminFeedback(params = {}) {
+  const { data } = await api.get('/admin/feedback', { params });
+  return data.feedback;
+}
+
+export async function resolveAdminFeedback(id) {
+  const { data } = await api.patch(`/admin/feedback/${id}/resolve`);
+  return data.feedback;
+}
+
+export async function submitFeedback(payload) {
+  const { data } = await api.post('/feedback', payload);
+  return data.feedback;
+}

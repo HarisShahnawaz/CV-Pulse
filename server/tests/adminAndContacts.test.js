@@ -13,6 +13,7 @@ import {
   optOutContact,
   reportContact,
 } from '../src/controllers/contactController.js';
+import { ActivityLog } from '../src/models/ActivityLog.js';
 import { Contact } from '../src/models/Contact.js';
 import { User } from '../src/models/User.js';
 
@@ -41,6 +42,7 @@ describe('admin access rules', () => {
 describe('contact moderation & per-user reporting', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(ActivityLog, 'create').mockResolvedValue({});
   });
 
   it('creates pending contact for regular users', async () => {

@@ -47,6 +47,18 @@ const userSchema = new mongoose.Schema(
     skills: { type: [String], default: [] },
     gmail: { type: gmailSchema, default: () => ({}) },
     sendQuota: { type: sendQuotaSchema, default: () => ({}) },
+    role: {
+      type: String,
+      enum: ['user', 'moderator', 'super_admin'],
+      default: 'user',
+    },
+    status: {
+      type: String,
+      enum: ['active', 'suspended'],
+      default: 'active',
+      index: true,
+    },
+    lastActiveAt: { type: Date, default: Date.now },
     hiddenContacts: {
       type: [mongoose.Schema.Types.ObjectId],
       ref: 'Contact',

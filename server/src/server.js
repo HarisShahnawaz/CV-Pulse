@@ -10,9 +10,11 @@ import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import adminRoutes from './routes/admin.js';
+import analyticsRoutes from './routes/analytics.js';
 import applicationRoutes from './routes/applications.js';
 import authRoutes from './routes/auth.js';
 import contactRoutes from './routes/contacts.js';
+import feedbackRoutes from './routes/feedback.js';
 import gmailRoutes from './routes/gmail.js';
 import profileRoutes from './routes/profile.js';
 import resumeRoutes from './routes/resumes.js';
@@ -39,12 +41,14 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/analytics', analyticsRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/profile', profileRoutes);
   app.use('/api/resumes', resumeRoutes);
   app.use('/api/scores', scoreRoutes);
   app.use('/api/contacts', contactRoutes);
   app.use('/api/applications', applicationRoutes);
+  app.use('/api/feedback', feedbackRoutes);
   app.use('/api/gmail', gmailRoutes);
   app.use('/api/users', userRoutes);
 

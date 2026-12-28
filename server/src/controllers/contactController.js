@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isAdminEmail } from '../middleware/admin.js';
+import { getEffectiveRole } from '../middleware/admin.js';
 import { AppError } from '../middleware/error.js';
 import { Contact } from '../models/Contact.js';
 import { User } from '../models/User.js';
@@ -117,7 +117,9 @@ export async function createContact(req, res, next) {
       );
     }
 
-    const status = isAdminEmail(req.user.email) ? 'active' : 'pending';
+    const role = getEffectiveRole(req.user);
+    const status =
+      role === 'super_admin' || role === 'moderator' ? 'active' : 'pending';
 
     const contact = await Contact.create({
       ...req.body,
@@ -138,7 +140,8 @@ export async function createContact(req, res, next) {
 
 export async function importContactsCsv(req, res, next) {
   try {
-    if (!isAdminEmail(req.user.email)) {
+    const role = getEffectiveRole(req.user);
+    if (role !== 'super_admin' && role !== 'moderator') {
       throw new AppError(
         403,
         'Admin privileges are required to import contacts via CSV.',
@@ -290,7 +293,8 @@ export async function reportContact(req, res, next) {
 
 export async function optOutContact(req, res, next) {
   try {
-    if (!isAdminEmail(req.user.email)) {
+    const role = getEffectiveRole(req.user);
+    if (role !== 'super_admin' && role !== 'moderator') {
       throw new AppError(
         403,
         'Admin privileges are required to opt out a contact for everyone.',

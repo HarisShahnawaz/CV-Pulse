@@ -12,6 +12,7 @@ import {
   generateAtsPdfBuffer,
   rewriteCvWithAI,
 } from '../services/cvFixer.js';
+import { logActivity } from '../services/activityLog.js';
 import { extractTextFromFile, parseResumeWithAI } from '../services/resumeParser.js';
 import { hashProfile, hashText, scoreResume } from '../services/scoring.js';
 
@@ -44,6 +45,13 @@ export async function uploadResume(req, res, next) {
       rawText,
       parsed,
       isPrimary: existingCount === 0,
+    });
+
+    await logActivity({
+      type: 'cv_upload',
+      user: req.user,
+      result: 'success',
+      meta: { filename: req.file.originalname, mimeType: req.file.mimetype },
     });
 
     res.status(201).json({ resume });

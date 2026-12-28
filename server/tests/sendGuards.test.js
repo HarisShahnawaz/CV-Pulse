@@ -1,6 +1,7 @@
 import { Resolver } from 'node:dns/promises';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendApplication } from '../src/controllers/applicationController.js';
+import { ActivityLog } from '../src/models/ActivityLog.js';
 import { Application } from '../src/models/Application.js';
 import { Contact } from '../src/models/Contact.js';
 import { Resume } from '../src/models/Resume.js';
@@ -234,6 +235,7 @@ describe('send guard rules', () => {
   describe('sendApplication atomic lock & rollback', () => {
     beforeEach(() => {
       vi.restoreAllMocks();
+      vi.spyOn(ActivityLog, 'create').mockResolvedValue({});
       vi.spyOn(Resolver.prototype, 'resolveMx').mockResolvedValue([
         { exchange: 'mx.gmail.com', priority: 10 },
       ]);

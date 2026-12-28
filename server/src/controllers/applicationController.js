@@ -6,6 +6,7 @@ import { Resume } from '../models/Resume.js';
 import { User } from '../models/User.js';
 import { generateCoverLetter } from '../services/coverLetter.js';
 import { decryptToken } from '../services/crypto.js';
+import { logActivity } from '../services/activityLog.js';
 import { sendViaGmail } from '../services/gmail.js';
 import {
   checkSendPreconditions,
@@ -371,12 +372,24 @@ export async function sendApplication(req, res, next) {
     sendSucceeded = true;
 
     const updated = await Application.findById(lockedApp._id).populate(POPULATE_FIELDS);
+    await logActivity({
+      type: 'email_sent',
+      user: req.user,
+      result: 'success',
+      meta: { companyName: contact.companyName, role: lockedApp.role },
+    });
     res.json({ application: updated, quota: quotaAfterReserve });
   } catch (err) {
     if (lockedApp && !sendSucceeded) {
       await Application.findByIdAndUpdate(lockedApp._id, {
         $set: { status: 'failed', error: err.message || 'Send failed.' },
       }).catch(() => {});
+      await logActivity({
+        type: 'email_failed',
+        user: req.user,
+        result: 'failed',
+        meta: { reason: err.code || 'SEND_FAILED' },
+      });
     }
     if (reservedToday && !sendSucceeded) {
       await releaseDailyQuota(User, req.user._id, reservedToday).catch(() => {});

@@ -6,6 +6,7 @@ import { listContacts } from '../api/contacts';
 import { listResumes } from '../api/resumes';
 import { useUiStore } from '../store/uiStore';
 import { ComposeModal } from './ComposeModal';
+import { FeedbackButton } from './FeedbackModal';
 import { MobileNav } from './MobileNav';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
@@ -57,6 +58,7 @@ export function Layout() {
         </main>
       </div>
       <MobileNav />
+      <FeedbackButton />
       <ComposeModal />
     </div>
   );

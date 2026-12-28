@@ -116,6 +116,13 @@ export function checkSendPreconditions({
   dailyLimit = 15,
   now = new Date(),
 }) {
+  if (user?.status === 'suspended') {
+    throw new AppError(
+      403,
+      'Your account has been suspended and cannot send emails.',
+      'ACCOUNT_SUSPENDED'
+    );
+  }
   if (!user?.gmail?.connected || !user?.gmail?.refreshTokenEnc) {
     throw new AppError(
       400,

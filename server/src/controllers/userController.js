@@ -1,7 +1,10 @@
 import { env } from '../config/env.js';
 import { AUTH_COOKIE_NAME } from '../middleware/auth.js';
 import { safeRemoveFile } from '../middleware/upload.js';
+import { ActivityLog } from '../models/ActivityLog.js';
 import { Application } from '../models/Application.js';
+import { Contact } from '../models/Contact.js';
+import { Feedback } from '../models/Feedback.js';
 import { Resume } from '../models/Resume.js';
 import { ScoreReport } from '../models/ScoreReport.js';
 import { User } from '../models/User.js';
@@ -29,6 +32,18 @@ export async function deleteMyAccount(req, res, next) {
       Application.deleteMany({ userId }),
       ScoreReport.deleteMany({ userId }),
       Resume.deleteMany({ userId }),
+      ActivityLog.updateMany(
+        { userId },
+        { $unset: { userId: 1 }, $set: { userEmail: '' } }
+      ),
+      Feedback.updateMany(
+        { userId },
+        { $unset: { userId: 1 }, $set: { userEmail: '' } }
+      ),
+      Contact.updateMany(
+        { 'reports.userId': userId },
+        { $pull: { reports: { userId } } }
+      ),
       User.deleteOne({ _id: userId }),
     ]);
 

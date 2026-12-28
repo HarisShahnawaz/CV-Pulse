@@ -361,9 +361,9 @@ export function Landing() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <a href="#safety" className="hover:text-text">
-                Privacy &amp; Data
-              </a>
+              <Link to="/privacy" className="hover:text-text">
+                Privacy Policy
+              </Link>
               <a href="#safety" className="hover:text-text">
                 Send Safeguards
               </a>

@@ -15,20 +15,48 @@ export function isAdminEmail(email, adminEmailsEnv = env.ADMIN_EMAILS) {
   return admins.includes(String(email).trim().toLowerCase());
 }
 
+export function getEffectiveRole(user, adminEmailsEnv = env.ADMIN_EMAILS) {
+  if (!user) return 'user';
+  if (isAdminEmail(user.email, adminEmailsEnv)) {
+    return 'super_admin';
+  }
+  if (user.role === 'super_admin' || user.role === 'moderator') {
+    return user.role;
+  }
+  return 'user';
+}
+
 export function serializeUser(user) {
   if (!user) return null;
   const plain = typeof user.toJSON === 'function' ? user.toJSON() : { ...user };
+  const effectiveRole = getEffectiveRole(plain);
   return {
     ...plain,
-    isAdmin: isAdminEmail(plain.email),
+    role: effectiveRole,
+    isAdmin: effectiveRole === 'super_admin' || effectiveRole === 'moderator',
+    isSuperAdmin: effectiveRole === 'super_admin',
+    isEnvSuperAdmin: isAdminEmail(plain.email),
   };
 }
 
-export function requireAdmin(req, _res, next) {
-  if (!req.user || !isAdminEmail(req.user.email)) {
+export function requireModeratorOrAdmin(req, _res, next) {
+  const role = getEffectiveRole(req.user);
+  if (!req.user || (role !== 'super_admin' && role !== 'moderator')) {
     return next(
-      new AppError(403, 'Admin privileges are required.', 'FORBIDDEN')
+      new AppError(403, 'Moderator or admin privileges are required.', 'FORBIDDEN')
     );
   }
   return next();
 }
+
+export function requireSuperAdmin(req, _res, next) {
+  const role = getEffectiveRole(req.user);
+  if (!req.user || role !== 'super_admin') {
+    return next(
+      new AppError(403, 'Super admin privileges are required.', 'FORBIDDEN')
+    );
+  }
+  return next();
+}
+
+export const requireAdmin = requireModeratorOrAdmin;

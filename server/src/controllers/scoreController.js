@@ -1,6 +1,7 @@
 import { AppError } from '../middleware/error.js';
 import { Resume } from '../models/Resume.js';
 import { ScoreReport } from '../models/ScoreReport.js';
+import { logActivity } from '../services/activityLog.js';
 import { hashProfile, hashText, scoreResume } from '../services/scoring.js';
 
 export async function runScoreForResume(req, res, next) {
@@ -52,6 +53,13 @@ export async function runScoreForResume(req, res, next) {
       gaps: result.gaps,
       fixes: result.fixes,
       modelUsed: result.modelUsed,
+    });
+
+    await logActivity({
+      type: 'cv_score',
+      user: req.user,
+      result: 'success',
+      meta: { targetRole: result.targetRole, overall: result.overall },
     });
 
     return res.status(201).json({ report, cached: false });
