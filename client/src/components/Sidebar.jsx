@@ -118,7 +118,7 @@ export function Sidebar() {
               aria-current={isActive ? 'page' : undefined}
               title={item.label}
               className={cn(
-                'relative flex items-center justify-center lg:justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors min-h-[44px]',
+                'relative flex items-center justify-center lg:justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors min-h-11',
                 sidebarCollapsed && 'lg:justify-center',
                 isActive
                   ? 'text-text'

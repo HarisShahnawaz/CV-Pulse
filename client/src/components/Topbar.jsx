@@ -49,10 +49,10 @@ export function Topbar() {
     <header className="sticky top-0 z-30 cvp-glass border-x-0 border-t-0 rounded-none">
       <div className="h-16 px-4 sm:px-6 flex items-center justify-between gap-3">
         <Link
-          to="/dashboard"
+          to="/"
           className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 rounded-xl"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
+          <div className="w-9 h-9 rounded-xl bg-linear-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
             <Sparkles className="w-5 h-5" aria-hidden="true" />
           </div>
           <span className="text-lg font-bold font-display tracking-tight text-text">
@@ -81,7 +81,7 @@ export function Topbar() {
           <button
             type="button"
             onClick={() => setMobileSearchOpen((v) => !v)}
-            className="sm:hidden min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl border border-border bg-surface text-muted hover:text-text cursor-pointer"
+            className="sm:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-xl border border-border bg-surface text-muted hover:text-text cursor-pointer"
             aria-label={mobileSearchOpen ? 'Close search' : 'Open search'}
           >
             {mobileSearchOpen ? (
@@ -120,7 +120,7 @@ export function Topbar() {
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               className={cn(
-                'min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-full hover:ring-2 hover:ring-accent/40 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60'
+                'min-h-11 min-w-11 sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center rounded-full hover:ring-2 hover:ring-accent/40 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60'
               )}
               aria-label="Account menu"
               aria-expanded={menuOpen}
@@ -154,7 +154,7 @@ export function Topbar() {
                     role="menuitem"
                     to="/profile"
                     onClick={() => setMenuOpen(false)}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-4 text-sm text-text hover:bg-surface-2 transition"
+                    className="w-full min-h-11 flex items-center gap-2.5 px-4 text-sm text-text hover:bg-surface-2 transition"
                   >
                     <User className="w-4 h-4 text-muted" aria-hidden="true" />
                     <span>My Profile</span>
@@ -163,7 +163,7 @@ export function Topbar() {
                     role="menuitem"
                     to="/settings"
                     onClick={() => setMenuOpen(false)}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-4 text-sm text-text hover:bg-surface-2 transition"
+                    className="w-full min-h-11 flex items-center gap-2.5 px-4 text-sm text-text hover:bg-surface-2 transition"
                   >
                     <Settings className="w-4 h-4 text-muted" aria-hidden="true" />
                     <span>Settings &amp; Privacy</span>
@@ -175,7 +175,7 @@ export function Topbar() {
                       setMenuOpen(false);
                       logout();
                     }}
-                    className="w-full min-h-[44px] flex items-center gap-2.5 px-4 text-sm text-danger hover:bg-danger/10 transition cursor-pointer"
+                    className="w-full min-h-11 flex items-center gap-2.5 px-4 text-sm text-danger hover:bg-danger/10 transition cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" aria-hidden="true" />
                     <span>Sign out</span>
@@ -207,7 +207,7 @@ export function Topbar() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search companies, roles..."
                 aria-label="Search companies, roles, or sent applications"
-                className="w-full min-h-[44px] pl-10 pr-4 rounded-xl bg-surface border border-border text-base text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-accent/50"
+                className="w-full min-h-11 pl-10 pr-4 rounded-xl bg-surface border border-border text-base text-text placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-accent/50"
               />
             </div>
           </motion.div>

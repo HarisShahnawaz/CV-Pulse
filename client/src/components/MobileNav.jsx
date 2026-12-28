@@ -50,7 +50,7 @@ export function MobileNav() {
         type="button"
         onClick={handleFabClick}
         whileTap={{ scale: 0.95 }}
-        className="sm:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 min-h-[48px] px-4 rounded-full bg-gradient-to-b from-accent-hover to-accent text-on-accent font-semibold text-sm inline-flex items-center gap-2 cvp-primary-glow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="sm:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 min-h-12 px-4 rounded-full bg-linear-to-b from-accent-hover to-accent text-on-accent font-semibold text-sm inline-flex items-center gap-2 cvp-primary-glow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         aria-label="Compose cover letter"
       >
         <Pencil className="w-4 h-4" aria-hidden="true" />

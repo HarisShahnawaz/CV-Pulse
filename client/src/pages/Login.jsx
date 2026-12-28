@@ -41,11 +41,11 @@ export function Login() {
   }
 
   return (
-    <div className="relative min-h-[100dvh] flex flex-col">
+    <div className="relative min-h-dvh flex flex-col">
       <HeroBackground />
       <header className="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
+          <div className="w-9 h-9 rounded-xl bg-linear-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
             <Sparkles className="w-5 h-5" aria-hidden="true" />
           </div>
           <span className="text-lg font-bold font-display tracking-tight text-text">

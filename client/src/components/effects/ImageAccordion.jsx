@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '../../lib/cn';
+import { useAuthStore } from '../../store/authStore';
 import { Button, Chip } from '../ui';
 
 const PANELS = [
@@ -37,6 +38,18 @@ const PANELS = [
 
 export function ImageAccordion() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
+  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
+
+  function handleCtaClick(e) {
+    e.stopPropagation();
+    if (user) {
+      navigate('/dashboard');
+    } else {
+      loginWithGoogle();
+    }
+  }
 
   return (
     <section id="features" className="space-y-6">
@@ -105,13 +118,12 @@ export function ImageAccordion() {
                       {panel.desc}
                     </p>
                     <Button
-                      as={Link}
-                      to="/login"
                       variant="primary"
                       size="sm"
                       rightIcon={ArrowRight}
+                      onClick={handleCtaClick}
                     >
-                      {panel.cta}
+                      {user ? 'Go to Dashboard' : panel.cta}
                     </Button>
                   </div>
                 )}
@@ -157,13 +169,12 @@ export function ImageAccordion() {
                     {panel.desc}
                   </p>
                   <Button
-                    as={Link}
-                    to="/login"
                     variant="primary"
                     size="sm"
                     rightIcon={ArrowRight}
+                    onClick={handleCtaClick}
                   >
-                    {panel.cta}
+                    {user ? 'Go to Dashboard' : panel.cta}
                   </Button>
                 </div>
               )}

@@ -1,5 +1,5 @@
-import { lazy } from 'react';
-import { Link } from 'react-router-dom';
+import { lazy, useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   Lock,
@@ -21,6 +21,7 @@ import {
   Skeleton,
   ThemeToggle,
 } from '../components/ui';
+import { useAuthStore } from '../store/authStore';
 
 const BeforeAfterSlider = lazy(() =>
   import('../components/effects/BeforeAfterSlider').then((m) => ({
@@ -42,6 +43,12 @@ const SpiralGallery = lazy(() =>
     default: m.SpiralGallery,
   }))
 );
+
+const HERO_CHIPS = [
+  'AI CV score 1–100',
+  'Pakistani software houses directory',
+  'Send from your own Gmail',
+];
 
 const STATS_STRIP = [
   { label: 'Scoring', value: 'AI CV score 1–100' },
@@ -72,14 +79,45 @@ function SectionFallback() {
 }
 
 export function Landing() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const user = useAuthStore((s) => s.user);
+  const initAuth = useAuthStore((s) => s.initAuth);
+  const loginWithGoogle = useAuthStore((s) => s.loginWithGoogle);
+  const isLoading = useAuthStore((s) => s.isLoading);
+  const error = useAuthStore((s) => s.error);
+  const clearError = useAuthStore((s) => s.clearError);
+
+  const oauthError = searchParams.get('error');
+
+  useEffect(() => {
+    initAuth();
+  }, [initAuth]);
+
+  useEffect(() => {
+    return () => clearError();
+  }, [clearError]);
+
+  const errorMessage =
+    error ||
+    (oauthError === 'oauth_failed'
+      ? 'Google sign-in was cancelled or failed. Please try again.'
+      : null);
+
+  function handleSignIn() {
+    if (oauthError) {
+      setSearchParams({}, { replace: true });
+    }
+    loginWithGoogle();
+  }
+
   return (
-    <div className="relative min-h-[100dvh] flex flex-col text-text">
+    <div className="relative min-h-dvh flex flex-col text-text">
       <HeroBackground />
 
       <header className="sticky top-0 z-30 cvp-glass border-x-0 border-t-0 rounded-none">
         <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
+            <div className="w-9 h-9 rounded-xl bg-linear-to-br from-accent-hover to-accent text-on-accent flex items-center justify-center cvp-primary-glow">
               <Sparkles className="w-5 h-5" aria-hidden="true" />
             </div>
             <span className="text-lg font-bold font-display tracking-tight">
@@ -110,9 +148,20 @@ export function Landing() {
 
           <div className="flex items-center gap-2.5 shrink-0">
             <ThemeToggle />
-            <Button as={Link} to="/login" variant="primary" size="sm">
-              Sign in
-            </Button>
+            {user ? (
+              <Button as={Link} to="/dashboard" variant="primary" size="sm">
+                Go to Dashboard
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="sm"
+                loading={isLoading}
+                onClick={handleSignIn}
+              >
+                Sign in
+              </Button>
+            )}
           </div>
         </div>
       </header>
@@ -137,20 +186,54 @@ export function Landing() {
               letters from your CV, and send applications straight from your own
               Gmail.
             </p>
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <VenomButton
-                as={Link}
-                to="/login"
-                size="lg"
-                rightIcon={ArrowRight}
+            {errorMessage && (
+              <div
+                role="alert"
+                className="rounded-xl bg-danger/12 border border-danger/30 px-4 py-3 text-sm text-danger max-w-xl"
               >
-                Get Started with Google
-              </VenomButton>
+                {errorMessage}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              {user ? (
+                <VenomButton
+                  as={Link}
+                  to="/dashboard"
+                  size="lg"
+                  rightIcon={ArrowRight}
+                >
+                  Go to Dashboard
+                </VenomButton>
+              ) : (
+                <VenomButton
+                  size="lg"
+                  loading={isLoading}
+                  onClick={handleSignIn}
+                  rightIcon={ArrowRight}
+                >
+                  {isLoading
+                    ? 'Redirecting to Google...'
+                    : 'Continue with Google'}
+                </VenomButton>
+              )}
             </div>
-            <p className="text-xs text-muted">
-              We only request permission to send email you explicitly click Send on.
-            </p>
+            <div className="flex items-start gap-2 text-xs text-muted leading-relaxed">
+              <ShieldCheck
+                className="w-4 h-4 text-accent-text shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <span>
+                We only request permission to send email you click Send on.
+              </span>
+            </div>
             <AsciiScanner variant="strip" className="max-w-md" />
+            <div className="flex flex-wrap gap-2">
+              {HERO_CHIPS.map((label) => (
+                <Chip key={label} variant="neutral">
+                  {label}
+                </Chip>
+              ))}
+            </div>
           </div>
 
           <div className="lg:col-span-5">
@@ -239,14 +322,27 @@ export function Landing() {
               1–100 breakdown in seconds.
             </p>
             <div className="flex justify-center">
-              <VenomButton
-                as={Link}
-                to="/login"
-                size="lg"
-                rightIcon={ArrowRight}
-              >
-                Continue with Google
-              </VenomButton>
+              {user ? (
+                <VenomButton
+                  as={Link}
+                  to="/dashboard"
+                  size="lg"
+                  rightIcon={ArrowRight}
+                >
+                  Go to Dashboard
+                </VenomButton>
+              ) : (
+                <VenomButton
+                  size="lg"
+                  loading={isLoading}
+                  onClick={handleSignIn}
+                  rightIcon={ArrowRight}
+                >
+                  {isLoading
+                    ? 'Redirecting to Google...'
+                    : 'Continue with Google'}
+                </VenomButton>
+              )}
             </div>
           </Card>
         </section>
@@ -264,15 +360,25 @@ export function Landing() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <Link to="/login" className="hover:text-text">
+            <a href="#safety" className="hover:text-text">
               Privacy &amp; Data
-            </Link>
+            </a>
             <a href="#safety" className="hover:text-text">
               Send Safeguards
             </a>
-            <Link to="/login" className="hover:text-text">
-              Sign in
-            </Link>
+            {user ? (
+              <Link to="/dashboard" className="hover:text-text">
+                Go to Dashboard
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSignIn}
+                className="hover:text-text cursor-pointer"
+              >
+                Sign in
+              </button>
+            )}
           </div>
         </div>
       </footer>

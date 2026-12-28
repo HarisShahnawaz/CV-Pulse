@@ -5,7 +5,7 @@ import { Skeleton } from './ui';
 
 function AuthLoadingSkeleton() {
   return (
-    <div className="min-h-[100dvh] flex flex-col">
+    <div className="min-h-dvh flex flex-col">
       <div className="h-16 px-6 border-b border-border flex items-center justify-between">
         <Skeleton className="w-32 h-7" />
         <Skeleton className="w-9 h-9 rounded-full" />
@@ -44,27 +44,7 @@ export function ProtectedRoute() {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return <Outlet />;
-}
-
-export function PublicOnlyRoute() {
-  const user = useAuthStore((s) => s.user);
-  const isInitialized = useAuthStore((s) => s.isInitialized);
-  const initAuth = useAuthStore((s) => s.initAuth);
-
-  useEffect(() => {
-    initAuth();
-  }, [initAuth]);
-
-  if (!isInitialized) {
-    return <AuthLoadingSkeleton />;
-  }
-
-  if (user) {
-    return <Navigate to="/dashboard" replace />;
+    return <Navigate to="/" replace />;
   }
 
   return <Outlet />;

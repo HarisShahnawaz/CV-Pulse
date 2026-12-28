@@ -26,7 +26,7 @@ export function EmailRow({
         {onToggleCheck && (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex items-center justify-center min-w-[32px] min-h-[32px] shrink-0"
+            className="flex items-center justify-center min-w-8 min-h-8 shrink-0"
           >
             <input
               type="checkbox"

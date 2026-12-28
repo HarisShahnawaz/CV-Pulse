@@ -42,7 +42,8 @@ export function BeforeAfterSlider() {
     }
   }
 
-  const interpolatedScore = Math.round(54 + (position / 100) * (86 - 54));
+  const afterRatio = (100 - position) / 100;
+  const interpolatedScore = Math.round(54 + afterRatio * (86 - 54));
 
   return (
     <section id="comparison" ref={sectionRef} className="space-y-6">
@@ -128,13 +129,13 @@ export function BeforeAfterSlider() {
           </div>
         </div>
 
-        {/* BEFORE layer (clipped to slider position) */}
+        {/* BEFORE layer (clipped cleanly with clip-path to match container width) */}
         <div
           aria-hidden="true"
-          style={{ width: `${position}%` }}
-          className="absolute inset-y-0 left-0 overflow-hidden bg-surface-2 border-r border-accent"
+          style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+          className="absolute inset-0 bg-surface-2 pointer-events-none"
         >
-          <div className="p-6 sm:p-8 space-y-5 w-[min(100vw-2rem,72rem)] max-w-none">
+          <div className="p-6 sm:p-8 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
               <div>
                 <p className="text-base font-bold text-text">
@@ -182,7 +183,7 @@ export function BeforeAfterSlider() {
           className="absolute inset-y-0 -translate-x-1/2 flex items-center justify-center focus:outline-none group"
         >
           <div className="w-0.5 h-full bg-accent" />
-          <div className="absolute min-w-[44px] min-h-[44px] rounded-full bg-accent text-on-accent flex items-center justify-center shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
+          <div className="absolute min-w-11 min-h-11 rounded-full bg-accent text-on-accent flex items-center justify-center shadow-lg group-focus-visible:ring-2 group-focus-visible:ring-accent group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-bg">
             <GripVertical className="w-4 h-4" aria-hidden="true" />
           </div>
         </motion.div>

@@ -36,7 +36,7 @@ export function Layout() {
   }, [setCounts]);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col text-text">
+    <div className="min-h-dvh flex flex-col text-text">
       <Topbar />
       <div className="flex flex-1 min-h-0">
         <Sidebar />

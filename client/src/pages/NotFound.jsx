@@ -4,7 +4,7 @@ import { Button, Card, Highlight } from '../components/ui';
 
 export function NotFound() {
   return (
-    <div className="min-h-[100dvh] flex items-center justify-center p-6">
+    <div className="min-h-dvh flex items-center justify-center p-6">
       <Card className="max-w-md w-full p-8 text-center">
         <div className="w-12 h-12 rounded-2xl bg-accent-soft border border-accent/25 text-accent-text flex items-center justify-center mx-auto mb-4">
           <Compass className="w-6 h-6" aria-hidden="true" />

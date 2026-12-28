@@ -22,7 +22,7 @@ export function Input({ label, error, hint, className, id, ...props }) {
         id={inputId}
         className={cn(
           FIELD_BASE,
-          'min-h-[44px] sm:min-h-[40px]',
+          'min-h-11 sm:min-h-10',
           error && 'border-danger focus:ring-danger/40 focus:border-danger',
           className
         )}
@@ -55,7 +55,7 @@ export function Select({ label, error, hint, className, id, children, ...props }
         id={selectId}
         className={cn(
           FIELD_BASE,
-          'min-h-[44px] sm:min-h-[40px]',
+          'min-h-11 sm:min-h-10',
           error && 'border-danger focus:ring-danger/40 focus:border-danger',
           className
         )}

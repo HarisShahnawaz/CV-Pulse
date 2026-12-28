@@ -1,14 +1,11 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
-import { ProtectedRoute, PublicOnlyRoute } from './components/ProtectedRoute';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { Skeleton } from './components/ui';
 
 const Landing = lazy(() =>
   import('./pages/Landing').then((m) => ({ default: m.Landing }))
-);
-const Login = lazy(() =>
-  import('./pages/Login').then((m) => ({ default: m.Login }))
 );
 const Dashboard = lazy(() =>
   import('./pages/Dashboard').then((m) => ({ default: m.Dashboard }))
@@ -48,15 +45,18 @@ function PageFallback() {
   );
 }
 
+function LoginRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={`/${search}`} replace />;
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <Suspense fallback={<PageFallback />}>
         <Routes>
-          <Route element={<PublicOnlyRoute />}>
-            <Route path="/" element={<Landing />} />
-            <Route path="/login" element={<Login />} />
-          </Route>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<LoginRedirect />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>

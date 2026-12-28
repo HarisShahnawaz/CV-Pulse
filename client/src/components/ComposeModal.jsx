@@ -172,7 +172,7 @@ function ComposeEditor({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 24, scale: 0.97 }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
-      className="fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-6 z-50 w-full h-[100dvh] sm:h-auto sm:w-[560px] cvp-glass sm:rounded-t-2xl shadow-2xl flex flex-col overflow-hidden"
+      className="fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-6 z-50 w-full h-dvh sm:h-auto sm:w-[560px] cvp-glass sm:rounded-t-2xl shadow-2xl flex flex-col overflow-hidden"
       role="dialog"
       aria-label="Compose application"
     >
@@ -207,7 +207,7 @@ function ComposeEditor({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] inline-flex items-center justify-center rounded-lg text-muted hover:text-text hover:bg-surface cursor-pointer"
+            className="min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 inline-flex items-center justify-center rounded-lg text-muted hover:text-text hover:bg-surface cursor-pointer"
             aria-label="Close compose window"
           >
             <X className="w-4 h-4" />
@@ -374,7 +374,7 @@ function ComposeEditor({
                       aria-label="Cover letter tone"
                       value={tone}
                       onChange={(e) => setTone(e.target.value)}
-                      className="min-h-[44px] sm:min-h-[34px] pl-3 pr-1 text-xs text-text bg-transparent focus:outline-none"
+                      className="min-h-11 sm:min-h-[34px] pl-3 pr-1 text-xs text-text bg-transparent focus:outline-none"
                     >
                       <option value="professional">Professional</option>
                       <option value="concise">Concise</option>
@@ -384,7 +384,7 @@ function ComposeEditor({
                       type="button"
                       disabled={regenerating}
                       onClick={handleRegenerate}
-                      className="min-h-[44px] sm:min-h-[34px] inline-flex items-center gap-1.5 px-3 border-l border-border hover:bg-surface-2 text-xs font-medium text-text cursor-pointer disabled:opacity-50"
+                      className="min-h-11 sm:min-h-[34px] inline-flex items-center gap-1.5 px-3 border-l border-border hover:bg-surface-2 text-xs font-medium text-text cursor-pointer disabled:opacity-50"
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${regenerating ? 'animate-spin' : ''}`}

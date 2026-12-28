@@ -51,9 +51,9 @@ export function VenomButton({
   const isDisabled = disabled || loading;
   const sizeClass =
     size === 'sm'
-      ? 'min-h-[44px] sm:min-h-[36px] px-4 text-xs'
+      ? 'min-h-11 sm:min-h-9 px-4 text-xs'
       : size === 'md'
-        ? 'min-h-[44px] sm:min-h-[42px] px-5 text-sm'
+        ? 'min-h-11 sm:min-h-[42px] px-5 text-sm'
         : 'min-h-[48px] px-7 text-sm';
 
   const Tag = AsComponent || motion.button;
