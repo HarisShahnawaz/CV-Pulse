@@ -349,37 +349,43 @@ export function Landing() {
       </main>
 
       <footer className="border-t border-border bg-surface/60">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted">
-          <div className="space-y-1">
-            <p className="font-semibold text-text">
-              CV-Pulse — Score your CV. Apply in one click.
-            </p>
-            <p>
-              HR contacts are user-submitted with public source URLs or seeded
-              with reserved <code>example.com</code> addresses in development.
-            </p>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6 text-xs text-muted">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <p className="font-semibold text-text">
+                CV-Pulse — Score your CV. Apply in one click.
+              </p>
+              <p>
+                HR contacts are user-submitted with public source URLs or seeded
+                with reserved <code>example.com</code> addresses in development.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <a href="#safety" className="hover:text-text">
+                Privacy &amp; Data
+              </a>
+              <a href="#safety" className="hover:text-text">
+                Send Safeguards
+              </a>
+              {user ? (
+                <Link to="/dashboard" className="hover:text-text">
+                  Go to Dashboard
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleSignIn}
+                  className="hover:text-text cursor-pointer"
+                >
+                  Sign in
+                </button>
+              )}
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <a href="#safety" className="hover:text-text">
-              Privacy &amp; Data
-            </a>
-            <a href="#safety" className="hover:text-text">
-              Send Safeguards
-            </a>
-            {user ? (
-              <Link to="/dashboard" className="hover:text-text">
-                Go to Dashboard
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={handleSignIn}
-                className="hover:text-text cursor-pointer"
-              >
-                Sign in
-              </button>
-            )}
-          </div>
+
+          <p className="text-center border-t border-border/60 pt-4">
+            Built by <span className="font-medium text-text">Haris-Shahnawaz</span>
+          </p>
         </div>
       </footer>
     </div>
