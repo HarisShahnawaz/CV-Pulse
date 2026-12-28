@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { env } from '../config/env.js';
+import { isAdminEmail } from '../middleware/admin.js';
 import { AppError } from '../middleware/error.js';
 import { Contact } from '../models/Contact.js';
+import { User } from '../models/User.js';
 import { extractJobPost } from '../services/jobExtractor.js';
 import { parseCsv } from '../utils/csv.js';
 
@@ -35,42 +36,45 @@ function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function isCsvImportAuthorized(userEmail) {
-  const admins = env.ADMIN_EMAILS.split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
-
-  if (admins.length > 0) {
-    return admins.includes(userEmail.toLowerCase());
-  }
-  return !env.isProd;
-}
-
 export async function listContacts(req, res, next) {
   try {
     const { city, roleTag, q } = req.query;
-    const filter = { status: { $ne: 'opted_out' } };
+    const hiddenIds = req.user.hiddenContacts || [];
+
+    const visibilityFilter = {
+      _id: { $nin: hiddenIds },
+      $or: [
+        { status: 'active' },
+        { status: 'pending', addedBy: req.user._id },
+      ],
+    };
+
+    const andClauses = [visibilityFilter];
 
     if (city) {
-      filter.city = new RegExp(`^${escapeRegex(city)}$`, 'i');
+      andClauses.push({ city: new RegExp(`^${escapeRegex(city)}$`, 'i') });
     }
     if (roleTag) {
-      filter.roleTags = new RegExp(escapeRegex(roleTag), 'i');
+      andClauses.push({ roleTags: new RegExp(escapeRegex(roleTag), 'i') });
     }
     if (q) {
       const rx = new RegExp(escapeRegex(q), 'i');
-      filter.$or = [
-        { companyName: rx },
-        { city: rx },
-        { roleTags: rx },
-        { notes: rx },
-      ];
+      andClauses.push({
+        $or: [
+          { companyName: rx },
+          { city: rx },
+          { roleTags: rx },
+          { notes: rx },
+        ],
+      });
     }
+
+    const filter = andClauses.length === 1 ? visibilityFilter : { $and: andClauses };
 
     const [contacts, cities, roleTags] = await Promise.all([
       Contact.find(filter).sort({ createdAt: -1 }).limit(200),
-      Contact.distinct('city', { status: { $ne: 'opted_out' } }),
-      Contact.distinct('roleTags', { status: { $ne: 'opted_out' } }),
+      Contact.distinct('city', visibilityFilter),
+      Contact.distinct('roleTags', visibilityFilter),
     ]);
 
     res.json({
@@ -105,14 +109,17 @@ export async function createContact(req, res, next) {
       );
     }
 
+    const status = isAdminEmail(req.user.email) ? 'active' : 'pending';
+
     const contact = await Contact.create({
       ...req.body,
       hrEmail,
       roleTags: [
         ...new Set(req.body.roleTags.map((t) => t.trim()).filter(Boolean)),
       ],
+      status,
       addedBy: req.user._id,
-      lastVerifiedAt: new Date(),
+      lastVerifiedAt: status === 'active' ? new Date() : undefined,
     });
 
     res.status(201).json({ contact });
@@ -123,7 +130,7 @@ export async function createContact(req, res, next) {
 
 export async function importContactsCsv(req, res, next) {
   try {
-    if (!isCsvImportAuthorized(req.user.email)) {
+    if (!isAdminEmail(req.user.email)) {
       throw new AppError(
         403,
         'Admin privileges are required to import contacts via CSV.',
@@ -194,6 +201,7 @@ export async function importContactsCsv(req, res, next) {
 
       await Contact.create({
         ...parsed.data,
+        status: 'active',
         addedBy: req.user._id,
         lastVerifiedAt: new Date(),
       });
@@ -215,13 +223,57 @@ export async function extractFromJobPost(req, res, next) {
       existingContact = await Contact.findOne({ hrEmail: extracted.hrEmail });
     }
 
+    const hiddenIds = new Set(
+      (req.user.hiddenContacts || []).map((id) => id.toString())
+    );
+    const isVisibleActive =
+      existingContact &&
+      existingContact.status === 'active' &&
+      !hiddenIds.has(existingContact._id.toString());
+
     res.json({
       extracted,
-      existingContact:
-        existingContact && existingContact.status !== 'opted_out'
-          ? existingContact
-          : null,
+      existingContact: isVisibleActive ? existingContact : null,
       optedOut: existingContact?.status === 'opted_out',
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function reportContact(req, res, next) {
+  try {
+    const contact = await Contact.findById(req.params.id);
+    if (!contact) {
+      throw new AppError(404, 'Contact not found', 'NOT_FOUND');
+    }
+
+    const reason = (req.body?.reason || '').trim();
+    const userIdStr = req.user._id.toString();
+
+    const existingReport = (contact.reports || []).find(
+      (r) => r.userId?.toString() === userIdStr
+    );
+    if (existingReport) {
+      if (reason) existingReport.reason = reason;
+      existingReport.createdAt = new Date();
+    } else {
+      contact.reports.push({
+        userId: req.user._id,
+        reason: reason || 'Reported from directory',
+        createdAt: new Date(),
+      });
+    }
+
+    await Promise.all([
+      contact.save(),
+      User.findByIdAndUpdate(req.user._id, {
+        $addToSet: { hiddenContacts: contact._id },
+      }),
+    ]);
+
+    res.json({
+      message: 'Contact hidden from your directory and flagged for admin review.',
     });
   } catch (err) {
     next(err);
@@ -230,6 +282,14 @@ export async function extractFromJobPost(req, res, next) {
 
 export async function optOutContact(req, res, next) {
   try {
+    if (!isAdminEmail(req.user.email)) {
+      throw new AppError(
+        403,
+        'Admin privileges are required to opt out a contact for everyone.',
+        'FORBIDDEN'
+      );
+    }
+
     const contact = await Contact.findById(req.params.id);
     if (!contact) {
       throw new AppError(404, 'Contact not found', 'NOT_FOUND');

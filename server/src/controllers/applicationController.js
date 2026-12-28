@@ -11,6 +11,8 @@ import {
   checkSendPreconditions,
   getRemainingQuota,
   isBounceErrorMessage,
+  releaseDailyQuota,
+  reserveDailyQuota,
   todayUtcKey,
   validateRecipientMx,
 } from '../services/sendGuards.js';
@@ -29,6 +31,13 @@ export async function createDraft(req, res, next) {
     if (!contact) {
       throw new AppError(404, 'Contact not found', 'CONTACT_NOT_FOUND');
     }
+    if (contact.status === 'pending') {
+      throw new AppError(
+        403,
+        'This contact is pending admin approval and cannot be emailed yet.',
+        'CONTACT_PENDING'
+      );
+    }
     if (contact.status === 'opted_out') {
       throw new AppError(
         403,
@@ -41,6 +50,13 @@ export async function createDraft(req, res, next) {
         400,
         'This HR email previously bounced and cannot be used.',
         'CONTACT_BOUNCED'
+      );
+    }
+    if (contact.status !== 'active') {
+      throw new AppError(
+        400,
+        'This contact is not approved for emailing.',
+        'CONTACT_NOT_ACTIVE'
       );
     }
 
@@ -211,6 +227,9 @@ export async function updateApplication(req, res, next) {
 
 export async function sendApplication(req, res, next) {
   let lockedApp = null;
+  let reservedToday = null;
+  let sendSucceeded = false;
+
   try {
     const application = await Application.findOne({
       _id: req.params.id,
@@ -237,7 +256,7 @@ export async function sendApplication(req, res, next) {
       });
     }
 
-    const quotaBefore = checkSendPreconditions({
+    checkSendPreconditions({
       user,
       application,
       contact,
@@ -260,6 +279,7 @@ export async function sendApplication(req, res, next) {
 
     await validateRecipientMx(contact.hrEmail);
 
+    // Atomically claim the application so concurrent clicks cannot send twice
     lockedApp = await Application.findOneAndUpdate(
       {
         _id: application._id,
@@ -277,6 +297,16 @@ export async function sendApplication(req, res, next) {
         'ALREADY_SENDING'
       );
     }
+
+    // Atomically reserve daily quota before sending
+    const now = new Date();
+    const quotaAfterReserve = await reserveDailyQuota(
+      User,
+      user._id,
+      env.DAILY_SEND_LIMIT,
+      now
+    );
+    reservedToday = quotaAfterReserve.date;
 
     const refreshToken = decryptToken(user.gmail.refreshTokenEnc);
     const includeFooter = req.body?.includeFooter !== false;
@@ -305,10 +335,6 @@ export async function sendApplication(req, res, next) {
         gmailErr?.message ||
         'Gmail failed to send this message.';
 
-      await Application.findByIdAndUpdate(lockedApp._id, {
-        $set: { status: 'failed', error: rawMsg },
-      });
-
       if (isBounceErrorMessage(rawMsg)) {
         await Contact.findByIdAndUpdate(contact._id, {
           $set: { status: 'bounced' },
@@ -334,35 +360,27 @@ export async function sendApplication(req, res, next) {
     }
 
     const sentAt = new Date();
-    const today = todayUtcKey(sentAt);
-    const nextCount = quotaBefore.used + 1;
-
-    await Promise.all([
-      Application.findByIdAndUpdate(lockedApp._id, {
-        $set: {
-          status: 'sent',
-          gmailMessageId: messageId,
-          sentAt,
-          error: '',
-        },
-      }),
-      User.findByIdAndUpdate(user._id, {
-        $set: {
-          'sendQuota.date': today,
-          'sendQuota.count': nextCount,
-        },
-      }),
-    ]);
+    await Application.findByIdAndUpdate(lockedApp._id, {
+      $set: {
+        status: 'sent',
+        gmailMessageId: messageId,
+        sentAt,
+        error: '',
+      },
+    });
+    sendSucceeded = true;
 
     const updated = await Application.findById(lockedApp._id).populate(POPULATE_FIELDS);
-    const quota = getRemainingQuota(
-      { date: today, count: nextCount },
-      env.DAILY_SEND_LIMIT,
-      sentAt
-    );
-
-    res.json({ application: updated, quota });
+    res.json({ application: updated, quota: quotaAfterReserve });
   } catch (err) {
+    if (lockedApp && !sendSucceeded) {
+      await Application.findByIdAndUpdate(lockedApp._id, {
+        $set: { status: 'failed', error: err.message || 'Send failed.' },
+      }).catch(() => {});
+    }
+    if (reservedToday && !sendSucceeded) {
+      await releaseDailyQuota(User, req.user._id, reservedToday).catch(() => {});
+    }
     next(err);
   }
 }

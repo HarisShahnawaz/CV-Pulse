@@ -18,7 +18,7 @@ import {
   extractJobPost,
   importContactsCsv,
   listContacts,
-  optOutContact,
+  reportContact,
 } from '../api/contacts';
 import {
   Button,
@@ -227,16 +227,16 @@ export function Directory() {
 
   async function handleOptOut(contact) {
     try {
-      await optOutContact(contact._id, 'Marked opt-out from directory');
+      await reportContact(contact._id, 'Reported from directory');
       setContacts((prev) => prev.filter((c) => c._id !== contact._id));
       addToast({
         type: 'success',
-        message: `${contact.companyName} opted out and removed from future emails.`,
+        message: `${contact.companyName} hidden from your directory and reported to admin.`,
       });
     } catch (err) {
       addToast({
         type: 'error',
-        message: err.friendlyMessage || 'Failed to opt out contact.',
+        message: err.friendlyMessage || 'Failed to report contact.',
       });
     }
   }
@@ -249,8 +249,14 @@ export function Directory() {
         .split(',')
         .map((t) => t.trim())
         .filter(Boolean);
-      await createContact({ ...addForm, roleTags });
-      addToast({ type: 'success', message: 'Contact added to directory.' });
+      const created = await createContact({ ...addForm, roleTags });
+      addToast({
+        type: 'success',
+        message:
+          created?.status === 'pending'
+            ? 'Contact submitted for admin approval.'
+            : 'Contact added to directory.',
+      });
       setModalMode(null);
       setAddForm({
         companyName: '',
@@ -326,6 +332,18 @@ export function Directory() {
           roleTags: jobPreview.role ? [jobPreview.role] : [],
           notes: jobPreview.summary || 'Extracted from pasted job post',
         });
+        if (created.status === 'pending') {
+          addToast({
+            type: 'info',
+            message: 'Contact submitted for admin approval before emailing.',
+          });
+          setModalMode(null);
+          setJobText('');
+          setJobPreview(null);
+          setJobSourceUrl('');
+          setReloadTick((t) => t + 1);
+          return;
+        }
         contactId = created._id;
       }
 
@@ -408,14 +426,16 @@ export function Directory() {
           >
             Add Contact
           </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            leftIcon={FileSpreadsheet}
-            onClick={() => setModalMode('csv')}
-          >
-            Import CSV
-          </Button>
+          {user?.isAdmin && (
+            <Button
+              variant="secondary"
+              size="sm"
+              leftIcon={FileSpreadsheet}
+              onClick={() => setModalMode('csv')}
+            >
+              Import CSV
+            </Button>
+          )}
         </div>
       </div>
 
@@ -538,9 +558,10 @@ export function Directory() {
                       <input
                         type="checkbox"
                         checked={isChecked}
+                        disabled={contact.status !== 'active'}
                         onChange={() => toggleCheck(contact._id)}
                         aria-label={`Select ${contact.companyName}`}
-                        className="w-4 h-4 rounded border-border accent-accent focus:ring-accent cursor-pointer"
+                        className="w-4 h-4 rounded border-border accent-accent focus:ring-accent cursor-pointer disabled:opacity-40"
                       />
                     </div>
 
@@ -553,6 +574,9 @@ export function Directory() {
                           <MapPin className="w-3 h-3" />
                           {contact.city}
                         </Chip>
+                        {contact.status === 'pending' && (
+                          <Chip variant="warning">Pending</Chip>
+                        )}
                         {contact.status === 'bounced' && (
                           <Chip variant="danger">Bounced</Chip>
                         )}
@@ -607,8 +631,8 @@ export function Directory() {
                       variant="ghost"
                       size="sm"
                       onClick={() => handleOptOut(contact)}
-                      title="Mark contact as opted out"
-                      aria-label={`Opt out ${contact.companyName}`}
+                      title="Report & hide contact"
+                      aria-label={`Report ${contact.companyName}`}
                       className="text-muted hover:text-danger"
                     >
                       <Flag className="w-3.5 h-3.5" />
@@ -617,11 +641,11 @@ export function Directory() {
                       variant="primary"
                       size="sm"
                       loading={applyingId === contact._id}
-                      disabled={contact.status === 'bounced'}
+                      disabled={contact.status !== 'active'}
                       leftIcon={Send}
                       onClick={() => handleApplyOne(contact)}
                     >
-                      Apply
+                      {contact.status === 'pending' ? 'Pending' : 'Apply'}
                     </Button>
                   </div>
                 </div>

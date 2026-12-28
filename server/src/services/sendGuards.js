@@ -127,6 +127,13 @@ export function checkSendPreconditions({
   if (!contact) {
     throw new AppError(404, 'Recipient contact not found.', 'CONTACT_NOT_FOUND');
   }
+  if (contact.status === 'pending') {
+    throw new AppError(
+      403,
+      'This contact is pending admin approval and cannot be emailed yet.',
+      'CONTACT_PENDING'
+    );
+  }
   if (contact.status === 'opted_out') {
     throw new AppError(
       403,
@@ -139,6 +146,13 @@ export function checkSendPreconditions({
       400,
       'This HR address previously bounced and cannot be emailed.',
       'CONTACT_BOUNCED'
+    );
+  }
+  if (contact.status !== 'active') {
+    throw new AppError(
+      400,
+      'This contact is not approved for emailing.',
+      'CONTACT_NOT_ACTIVE'
     );
   }
 
@@ -178,4 +192,62 @@ export function checkSendPreconditions({
   }
 
   return quota;
+}
+
+export async function reserveDailyQuota(
+  UserModel,
+  userId,
+  dailyLimit = 15,
+  now = new Date()
+) {
+  const today = todayUtcKey(now);
+  const updatedUser = await UserModel.findOneAndUpdate(
+    {
+      _id: userId,
+      $or: [
+        { 'sendQuota.date': { $ne: today } },
+        { 'sendQuota.date': today, 'sendQuota.count': { $lt: dailyLimit } },
+      ],
+    },
+    [
+      {
+        $set: {
+          'sendQuota.date': today,
+          'sendQuota.count': {
+            $cond: [
+              { $eq: ['$sendQuota.date', today] },
+              { $add: [{ $ifNull: ['$sendQuota.count', 0] }, 1] },
+              1,
+            ],
+          },
+        },
+      },
+    ],
+    { new: true }
+  );
+
+  if (!updatedUser) {
+    throw new AppError(
+      429,
+      `Daily send limit of ${dailyLimit} emails reached. Your quota resets tomorrow.`,
+      'DAILY_LIMIT_REACHED'
+    );
+  }
+
+  return getRemainingQuota(updatedUser.sendQuota, dailyLimit, now);
+}
+
+export async function releaseDailyQuota(
+  UserModel,
+  userId,
+  today = todayUtcKey()
+) {
+  await UserModel.findOneAndUpdate(
+    {
+      _id: userId,
+      'sendQuota.date': today,
+      'sendQuota.count': { $gt: 0 },
+    },
+    { $inc: { 'sendQuota.count': -1 } }
+  );
 }

@@ -6,10 +6,12 @@ import {
   LayoutDashboard,
   Pencil,
   Send,
+  ShieldCheck,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { listApplications } from '../api/applications';
 import { cn } from '../lib/cn';
+import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
 
 const MOBILE_TABS = [
@@ -23,6 +25,7 @@ const MOBILE_TABS = [
 export function MobileNav() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+  const user = useAuthStore((s) => s.user);
   const counts = useUiStore((s) => s.counts);
   const addToast = useUiStore((s) => s.addToast);
   const openComposer = useUiStore((s) => s.openComposer);
@@ -61,8 +64,11 @@ export function MobileNav() {
         aria-label="Mobile navigation"
         className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)]"
       >
-        <div className="grid grid-cols-5">
-          {MOBILE_TABS.map((tab) => {
+        <div className={cn('grid', user?.isAdmin ? 'grid-cols-6' : 'grid-cols-5')}>
+          {(user?.isAdmin
+            ? [...MOBILE_TABS, { to: '/admin', label: 'Admin', icon: ShieldCheck }]
+            : MOBILE_TABS
+          ).map((tab) => {
             const Icon = tab.icon;
             const active = pathname === tab.to;
             const badge = tab.countKey ? counts[tab.countKey] : 0;

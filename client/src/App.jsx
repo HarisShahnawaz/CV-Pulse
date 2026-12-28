@@ -1,11 +1,14 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Layout } from './components/Layout';
-import { ProtectedRoute } from './components/ProtectedRoute';
+import { AdminRoute, ProtectedRoute } from './components/ProtectedRoute';
 import { Skeleton } from './components/ui';
 
 const Landing = lazy(() =>
   import('./pages/Landing').then((m) => ({ default: m.Landing }))
+);
+const Admin = lazy(() =>
+  import('./pages/Admin').then((m) => ({ default: m.Admin }))
 );
 const Dashboard = lazy(() =>
   import('./pages/Dashboard').then((m) => ({ default: m.Dashboard }))
@@ -67,6 +70,9 @@ export function App() {
               <Route path="/drafts" element={<Drafts />} />
               <Route path="/sent" element={<Sent />} />
               <Route path="/settings" element={<Settings />} />
+              <Route element={<AdminRoute />}>
+                <Route path="/admin" element={<Admin />} />
+              </Route>
             </Route>
           </Route>
 

@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { env } from '../config/env.js';
+import { serializeUser } from '../middleware/admin.js';
 import { User } from '../models/User.js';
 import { decryptToken, encryptToken } from '../services/crypto.js';
 import {
@@ -110,7 +111,7 @@ export async function disconnectGmail(req, res, next) {
       { new: true }
     );
 
-    res.json({ message: 'Gmail disconnected', user: updated });
+    res.json({ message: 'Gmail disconnected', user: serializeUser(updated) });
   } catch (err) {
     next(err);
   }

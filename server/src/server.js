@@ -9,6 +9,7 @@ import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { apiLimiter } from './middleware/rateLimit.js';
+import adminRoutes from './routes/admin.js';
 import applicationRoutes from './routes/applications.js';
 import authRoutes from './routes/auth.js';
 import contactRoutes from './routes/contacts.js';
@@ -38,6 +39,7 @@ export function createApp() {
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/admin', adminRoutes);
   app.use('/api/profile', profileRoutes);
   app.use('/api/resumes', resumeRoutes);
   app.use('/api/scores', scoreRoutes);

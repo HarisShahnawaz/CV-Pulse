@@ -1,4 +1,5 @@
 import { User } from '../models/User.js';
+import { serializeUser } from '../middleware/admin.js';
 import { AppError } from '../middleware/error.js';
 
 export async function updateProfile(req, res, next) {
@@ -43,7 +44,7 @@ export async function updateProfile(req, res, next) {
       throw new AppError(404, 'User not found', 'NOT_FOUND');
     }
 
-    res.json({ user });
+    res.json({ user: serializeUser(user) });
   } catch (err) {
     next(err);
   }

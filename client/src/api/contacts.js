@@ -20,6 +20,11 @@ export async function extractJobPost(jobText) {
   return data;
 }
 
+export async function reportContact(id, reason) {
+  const { data } = await api.post(`/contacts/${id}/report`, { reason });
+  return data;
+}
+
 export async function optOutContact(id, reason) {
   const { data } = await api.post(`/contacts/${id}/opt-out`, { reason });
   return data;

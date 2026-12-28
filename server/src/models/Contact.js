@@ -1,5 +1,18 @@
 import mongoose from 'mongoose';
 
+const reportSchema = new mongoose.Schema(
+  {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    reason: { type: String, trim: true, default: '' },
+    createdAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const contactSchema = new mongoose.Schema(
   {
     companyName: { type: String, required: true, trim: true },
@@ -18,10 +31,11 @@ const contactSchema = new mongoose.Schema(
     notes: { type: String, trim: true, default: '' },
     status: {
       type: String,
-      enum: ['active', 'bounced', 'opted_out'],
-      default: 'active',
+      enum: ['pending', 'active', 'bounced', 'opted_out'],
+      default: 'pending',
       index: true,
     },
+    reports: { type: [reportSchema], default: [] },
     lastVerifiedAt: { type: Date },
     addedBy: {
       type: mongoose.Schema.Types.ObjectId,

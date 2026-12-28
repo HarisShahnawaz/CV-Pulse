@@ -9,11 +9,13 @@ import {
   Pencil,
   Send,
   Settings,
+  ShieldCheck,
   User,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { listApplications } from '../api/applications';
 import { cn } from '../lib/cn';
+import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
 import { Button, Chip } from './ui';
 
@@ -35,6 +37,7 @@ const NAV_ITEMS = [
 export function Sidebar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const user = useAuthStore((s) => s.user);
   const sidebarCollapsed = useUiStore((s) => s.sidebarCollapsed);
   const toggleSidebarCollapsed = useUiStore((s) => s.toggleSidebarCollapsed);
   const addToast = useUiStore((s) => s.addToast);
@@ -106,7 +109,10 @@ export function Sidebar() {
       </div>
 
       <nav className="flex-1 space-y-1" aria-label="Primary navigation">
-        {NAV_ITEMS.map((item) => {
+        {(user?.isAdmin
+          ? [...NAV_ITEMS, { to: '/admin', label: 'Admin', icon: ShieldCheck }]
+          : NAV_ITEMS
+        ).map((item) => {
           const Icon = item.icon;
           const isActive = pathname === item.to;
           const badgeCount = item.countKey ? counts[item.countKey] : undefined;

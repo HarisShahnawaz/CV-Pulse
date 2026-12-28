@@ -4,6 +4,7 @@ import { google } from 'googleapis';
 import { env } from '../config/env.js';
 import { User } from '../models/User.js';
 import { AUTH_COOKIE_NAME } from '../middleware/auth.js';
+import { serializeUser } from '../middleware/admin.js';
 import { AppError } from '../middleware/error.js';
 
 const OAUTH_STATE_COOKIE = 'cvp_oauth_state';
@@ -123,7 +124,7 @@ export async function handleGoogleAuthPost(req, res, next) {
 
     const user = await exchangeGoogleCode(code);
     issueAuthCookie(res, user._id);
-    return res.json({ user });
+    return res.json({ user: serializeUser(user) });
   } catch (err) {
     next(err);
   }
@@ -158,5 +159,5 @@ export function logout(_req, res) {
 }
 
 export function getMe(req, res) {
-  res.json({ user: req.user });
+  res.json({ user: serializeUser(req.user) });
 }

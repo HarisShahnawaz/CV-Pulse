@@ -6,7 +6,9 @@ import {
   importContactsCsv,
   listContacts,
   optOutContact,
+  reportContact,
 } from '../controllers/contactController.js';
+import { requireAdmin } from '../middleware/admin.js';
 import { requireAuth } from '../middleware/auth.js';
 import { aiLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
@@ -72,7 +74,7 @@ router.use(requireAuth);
 
 router.get('/', validate({ query: listQuerySchema }), listContacts);
 router.post('/', validate({ body: createContactSchema }), createContact);
-router.post('/import', validate({ body: csvImportSchema }), importContactsCsv);
+router.post('/import', requireAdmin, validate({ body: csvImportSchema }), importContactsCsv);
 router.post(
   '/extract-job',
   aiLimiter,
@@ -80,7 +82,13 @@ router.post(
   extractFromJobPost
 );
 router.post(
+  '/:id/report',
+  validate({ params: idParamSchema, body: optOutBodySchema }),
+  reportContact
+);
+router.post(
   '/:id/opt-out',
+  requireAdmin,
   validate({ params: idParamSchema, body: optOutBodySchema }),
   optOutContact
 );

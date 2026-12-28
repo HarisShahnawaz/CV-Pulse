@@ -47,6 +47,11 @@ const userSchema = new mongoose.Schema(
     skills: { type: [String], default: [] },
     gmail: { type: gmailSchema, default: () => ({}) },
     sendQuota: { type: sendQuotaSchema, default: () => ({}) },
+    hiddenContacts: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: 'Contact',
+      default: [],
+    },
     createdAt: { type: Date, default: Date.now },
   },
   {
