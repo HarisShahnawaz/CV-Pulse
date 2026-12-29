@@ -9,6 +9,7 @@ import { connectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { errorHandler, notFoundHandler } from './middleware/error.js';
 import { apiLimiter } from './middleware/rateLimit.js';
+import { scrubExpiredIps } from './services/activityLog.js';
 import adminRoutes from './routes/admin.js';
 import analyticsRoutes from './routes/analytics.js';
 import applicationRoutes from './routes/applications.js';
@@ -24,11 +25,15 @@ import userRoutes from './routes/users.js';
 export function createApp() {
   const app = express();
 
+  const allowedOrigins = env.CLIENT_URL.split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+
   app.set('trust proxy', 1);
   app.use(helmet());
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: allowedOrigins.length <= 1 ? allowedOrigins[0] : allowedOrigins,
       credentials: true,
     })
   );
@@ -60,6 +65,12 @@ export function createApp() {
 
 async function start() {
   await connectDB(env.MONGO_URI);
+  await scrubExpiredIps();
+  const cleanupTimer = setInterval(() => {
+    scrubExpiredIps();
+  }, 24 * 60 * 60 * 1000);
+  cleanupTimer.unref?.();
+
   const app = createApp();
   app.listen(env.PORT, () => {
     console.log(`CV-Pulse server listening on http://localhost:${env.PORT}`);

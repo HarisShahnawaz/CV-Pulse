@@ -44,8 +44,7 @@ const parsedResumeSchema = z.object({
   links: z.array(z.string()).catch([]),
 });
 
-export async function extractTextFromFile(filePath, mimeType) {
-  const buffer = await fsPromises.readFile(filePath);
+export async function extractTextFromBuffer(buffer, mimeType) {
   let text = '';
 
   try {
@@ -79,6 +78,11 @@ export async function extractTextFromFile(filePath, mimeType) {
   }
 
   return normalized;
+}
+
+export async function extractTextFromFile(filePath, mimeType) {
+  const buffer = await fsPromises.readFile(filePath);
+  return extractTextFromBuffer(buffer, mimeType);
 }
 
 export async function parseResumeWithAI(rawText) {

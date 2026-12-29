@@ -1,4 +1,4 @@
-import { api } from './axios';
+import { api, apiBaseURL } from './axios';
 
 export async function listResumes() {
   const { data } = await api.get('/resumes');
@@ -40,7 +40,6 @@ export async function applyFixedCv(id, payload) {
 }
 
 export function getResumeDownloadUrl(id, format = 'pdf') {
-  const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-  return `${baseURL}/resumes/${id}/download?format=${format}`;
+  return `${apiBaseURL}/resumes/${id}/download?format=${format}`;
 }
 //check

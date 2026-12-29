@@ -7,6 +7,7 @@ import { AUTH_COOKIE_NAME } from '../middleware/auth.js';
 import { serializeUser } from '../middleware/admin.js';
 import { AppError } from '../middleware/error.js';
 import { logActivity } from '../services/activityLog.js';
+import { parseUserAgent } from '../utils/userAgent.js';
 
 const OAUTH_STATE_COOKIE = 'cvp_oauth_state';
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
@@ -25,8 +26,8 @@ function getAuthCookieOptions() {
   return {
     httpOnly: true,
     secure: env.isProd,
-    // Cross-origin Vercel->Render in production requires 'none'; localhost uses 'lax'
-    sameSite: env.isProd ? 'none' : 'lax',
+    // Vercel /api/* rewrite keeps auth cookies first-party on the same domain
+    sameSite: 'lax',
     path: '/',
   };
 }
@@ -57,7 +58,7 @@ function issueAuthCookie(res, userId) {
   });
 }
 
-async function exchangeGoogleCode(code) {
+async function exchangeGoogleCode(code, req) {
   const oauth2Client = createOAuthClient();
   const { tokens } = await oauth2Client.getToken(code);
 
@@ -75,16 +76,22 @@ async function exchangeGoogleCode(code) {
     throw new AppError(401, 'Verified Google email is required', 'OAUTH_UNVERIFIED');
   }
 
+  const setFields = {
+    googleId: payload.sub,
+    email: payload.email.toLowerCase(),
+    name: payload.name || payload.email.split('@')[0],
+    avatar: payload.picture || '',
+    lastActiveAt: new Date(),
+  };
+
+  if (req?.headers?.['user-agent']) {
+    const parsed = parseUserAgent(req.headers['user-agent']);
+    setFields.lastLoginDevice = { ...parsed, at: new Date() };
+  }
+
   const user = await User.findOneAndUpdate(
     { $or: [{ googleId: payload.sub }, { email: payload.email.toLowerCase() }] },
-    {
-      $set: {
-        googleId: payload.sub,
-        email: payload.email.toLowerCase(),
-        name: payload.name || payload.email.split('@')[0],
-        avatar: payload.picture || '',
-      },
-    },
+    { $set: setFields },
     { upsert: true, new: true, runValidators: true }
   );
 
@@ -123,11 +130,19 @@ export async function handleGoogleAuthPost(req, res, next) {
       throw new AppError(400, 'Invalid OAuth state', 'INVALID_OAUTH_STATE');
     }
 
-    const user = await exchangeGoogleCode(code);
+    const user = await exchangeGoogleCode(code, req);
     issueAuthCookie(res, user._id);
-    await logActivity({ type: 'login', user, result: 'success' });
+    await logActivity({ type: 'login', user, result: 'success', req });
     return res.json({ user: serializeUser(user) });
   } catch (err) {
+    if (req.body?.code) {
+      await logActivity({
+        type: 'login_failed',
+        result: 'failed',
+        req,
+        meta: { reason: err.code || 'OAUTH_FAILED' },
+      });
+    }
     next(err);
   }
 }
@@ -143,16 +158,28 @@ export async function googleCallback(req, res) {
   res.clearCookie(OAUTH_STATE_COOKIE, getStateCookieOptions());
 
   if (error || !code || !statesMatch(expectedState, String(state || ''))) {
-    return res.redirect(`${env.CLIENT_URL}/login?error=oauth_failed`);
+    await logActivity({
+      type: 'login_failed',
+      result: 'failed',
+      req,
+      meta: { reason: error ? String(error) : 'INVALID_OAUTH_STATE' },
+    });
+    return res.redirect(`${env.CLIENT_URL}/?error=oauth_failed`);
   }
 
   try {
-    const user = await exchangeGoogleCode(String(code));
+    const user = await exchangeGoogleCode(String(code), req);
     issueAuthCookie(res, user._id);
-    await logActivity({ type: 'login', user, result: 'success' });
+    await logActivity({ type: 'login', user, result: 'success', req });
     return res.redirect(`${env.CLIENT_URL}/dashboard`);
-  } catch {
-    return res.redirect(`${env.CLIENT_URL}/login?error=oauth_failed`);
+  } catch (err) {
+    await logActivity({
+      type: 'login_failed',
+      result: 'failed',
+      req,
+      meta: { reason: err?.code || 'OAUTH_FAILED' },
+    });
+    return res.redirect(`${env.CLIENT_URL}/?error=oauth_failed`);
   }
 }
 

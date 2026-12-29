@@ -86,6 +86,7 @@ export async function sendViaGmail({
   toEmail,
   subject,
   bodyText,
+  attachmentBuffer,
   attachmentPath,
   attachmentFilename,
   attachmentMimeType,
@@ -93,7 +94,8 @@ export async function sendViaGmail({
   const oauth2Client = createGmailOAuthClient();
   oauth2Client.setCredentials({ refresh_token: refreshToken });
 
-  const attachmentBuffer = await fsPromises.readFile(attachmentPath);
+  const resolvedBuffer =
+    attachmentBuffer || (await fsPromises.readFile(attachmentPath));
   const raw = buildRawMimeMessage({
     fromName,
     fromEmail,
@@ -102,7 +104,7 @@ export async function sendViaGmail({
     bodyText,
     attachmentFilename,
     attachmentMimeType,
-    attachmentBuffer,
+    attachmentBuffer: resolvedBuffer,
   });
 
   const gmail = google.gmail({ version: 'v1', auth: oauth2Client });

@@ -8,7 +8,13 @@ import { Feedback } from '../src/models/Feedback.js';
 import { Resume } from '../src/models/Resume.js';
 import { ScoreReport } from '../src/models/ScoreReport.js';
 import { User } from '../src/models/User.js';
-import { logActivity, sanitizeLogMeta } from '../src/services/activityLog.js';
+import {
+  getClientIp,
+  IP_RETENTION_DAYS,
+  logActivity,
+  sanitizeLogMeta,
+  scrubExpiredIps,
+} from '../src/services/activityLog.js';
 
 describe('Phase 2: activity history & privacy scrubbing', () => {
   beforeEach(() => {
@@ -51,6 +57,8 @@ describe('Phase 2: activity history & privacy scrubbing', () => {
   });
 
   it('filters history by user, type, and date range', async () => {
+    vi.spyOn(ActivityLog, 'updateMany').mockResolvedValue({});
+    vi.spyOn(User, 'updateMany').mockResolvedValue({});
     const findChain = {
       sort: vi.fn().mockReturnThis(),
       skip: vi.fn().mockReturnThis(),
@@ -113,7 +121,7 @@ describe('Phase 2: activity history & privacy scrubbing', () => {
     expect(next).not.toHaveBeenCalled();
     expect(logScrubSpy).toHaveBeenCalledWith(
       { userId: 'u1' },
-      { $unset: { userId: 1 }, $set: { userEmail: '' } }
+      { $unset: { userId: 1, ipAddress: 1, device: 1 }, $set: { userEmail: '' } }
     );
     expect(feedbackScrubSpy).toHaveBeenCalledWith(
       { userId: 'u1' },
@@ -122,6 +130,72 @@ describe('Phase 2: activity history & privacy scrubbing', () => {
     expect(contactScrubSpy).toHaveBeenCalledWith(
       { 'reports.userId': 'u1' },
       { $pull: { reports: { userId: 'u1' } } }
+    );
+  });
+
+  it('extracts real client IP behind hosting proxy (x-forwarded-for) and normalizes IPv6-mapped IPv4', () => {
+    expect(
+      getClientIp({
+        headers: { 'x-forwarded-for': '203.0.113.42, 10.0.0.1' },
+        ip: '127.0.0.1',
+      })
+    ).toBe('203.0.113.42');
+
+    expect(
+      getClientIp({
+        headers: {},
+        ip: '::ffff:198.51.100.7',
+      })
+    ).toBe('198.51.100.7');
+  });
+
+  it('stores IP addresses only for security events and omits them for other events', async () => {
+    const createSpy = vi.spyOn(ActivityLog, 'create').mockResolvedValue({});
+    const proxyReq = { headers: { 'x-forwarded-for': '203.0.113.99' } };
+
+    for (const secType of [
+      'login',
+      'login_failed',
+      'admin_suspend_user',
+      'email_sent',
+      'email_failed',
+    ]) {
+      await logActivity({
+        type: secType,
+        user: { _id: 'u1', email: 'user@example.com' },
+        req: proxyReq,
+      });
+      expect(createSpy).toHaveBeenLastCalledWith(
+        expect.objectContaining({ type: secType, ipAddress: '203.0.113.99' })
+      );
+    }
+
+    for (const nonSecType of ['cv_upload', 'cv_score', 'admin_approve']) {
+      await logActivity({
+        type: nonSecType,
+        user: { _id: 'u1', email: 'user@example.com' },
+        req: proxyReq,
+      });
+      const lastArg = createSpy.mock.calls.at(-1)[0];
+      expect(lastArg.ipAddress).toBeUndefined();
+    }
+  });
+
+  it('deletes IP addresses older than 30 days in scrubExpiredIps', async () => {
+    const updateSpy = vi.spyOn(ActivityLog, 'updateMany').mockResolvedValue({});
+    vi.spyOn(User, 'updateMany').mockResolvedValue({});
+    const now = new Date('2026-12-29T00:00:00Z');
+    await scrubExpiredIps(now);
+
+    const expectedCutoff = new Date(
+      now.getTime() - IP_RETENTION_DAYS * 24 * 60 * 60 * 1000
+    );
+    expect(updateSpy).toHaveBeenCalledWith(
+      {
+        $or: [{ ipAddress: { $exists: true } }, { device: { $exists: true } }],
+        createdAt: { $lt: expectedCutoff },
+      },
+      { $unset: { ipAddress: 1, device: 1 } }
     );
   });
 });

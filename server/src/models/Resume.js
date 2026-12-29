@@ -53,7 +53,11 @@ const resumeSchema = new mongoose.Schema(
     },
     filename: { type: String, required: true, trim: true },
     mimeType: { type: String, required: true },
-    filePath: { type: String, required: true, select: false },
+    gridFsFileId: {
+      type: mongoose.Schema.Types.ObjectId,
+      select: false,
+    },
+    filePath: { type: String, default: '', select: false },
     rawText: { type: String, required: true, select: false },
     parsed: { type: parsedResumeSchema, default: () => ({}) },
     isPrimary: { type: Boolean, default: false },
@@ -63,6 +67,7 @@ const resumeSchema = new mongoose.Schema(
     toJSON: {
       transform(_doc, ret) {
         delete ret.__v;
+        delete ret.gridFsFileId;
         delete ret.filePath;
         delete ret.rawText;
         return ret;

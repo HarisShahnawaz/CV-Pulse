@@ -639,6 +639,7 @@ export function Admin() {
           >
             <option value="">All events</option>
             <option value="login">login</option>
+            <option value="login_failed">login_failed</option>
             <option value="cv_upload">cv_upload</option>
             <option value="cv_score">cv_score</option>
             <option value="email_sent">email_sent</option>
@@ -739,6 +740,15 @@ export function Admin() {
                         <span>
                           Last active: {formatShortDate(u.lastActiveAt)}
                         </span>
+                        {u.lastLoginDevice?.deviceType && (
+                          <span>
+                            Recent login: {u.lastLoginDevice.deviceType} •{' '}
+                            {u.lastLoginDevice.os} • {u.lastLoginDevice.browser}
+                            {u.lastLoginDevice.at
+                              ? ` (${new Date(u.lastLoginDevice.at).toLocaleString('en-PK')})`
+                              : ''}
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -891,6 +901,46 @@ export function Admin() {
               );
             })}
           </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              { title: 'Device Types', items: trafficData.deviceBreakdown || [] },
+              { title: 'Operating Systems', items: trafficData.osBreakdown || [] },
+              { title: 'Browsers', items: trafficData.browserBreakdown || [] },
+            ].map((group) => {
+              const totalCount = group.items.reduce((s, it) => s + it.count, 0) || 1;
+              return (
+                <Card key={group.title} className="p-4 space-y-3">
+                  <p className="text-xs font-semibold text-text">{group.title}</p>
+                  {group.items.length === 0 ? (
+                    <p className="text-xs text-muted">No data yet.</p>
+                  ) : (
+                    <div className="space-y-2.5">
+                      {group.items.map((item) => {
+                        const pct = Math.round((item.count / totalCount) * 100);
+                        return (
+                          <div key={item.name} className="space-y-1">
+                            <div className="flex justify-between text-xs">
+                              <span className="text-text capitalize">{item.name}</span>
+                              <span className="text-muted tabular-nums">
+                                {item.count} ({pct}%)
+                              </span>
+                            </div>
+                            <div className="h-2 rounded-full bg-surface-2 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-accent"
+                                style={{ width: `${Math.max(4, pct)}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
         </div>
       ) : tab === 'feedback' ? (
         <div className="space-y-4">
@@ -986,6 +1036,17 @@ export function Admin() {
                       <span className="text-xs font-mono text-text truncate">
                         {log.userEmail || 'deleted-user'}
                       </span>
+                      {log.ipAddress && (
+                        <Chip variant="neutral" className="font-mono">
+                          IP: {log.ipAddress}
+                        </Chip>
+                      )}
+                      {log.device?.deviceType && (
+                        <Chip variant="neutral" className="capitalize">
+                          {log.device.deviceType} • {log.device.os} •{' '}
+                          {log.device.browser}
+                        </Chip>
+                      )}
                     </div>
                     {log.meta && Object.keys(log.meta).length > 0 && (
                       <p className="text-xs text-muted truncate">

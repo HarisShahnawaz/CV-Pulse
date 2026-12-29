@@ -12,12 +12,15 @@ import {
   requireSuperAdmin,
 } from '../src/middleware/admin.js';
 import { AUTH_COOKIE_NAME, requireAuth } from '../src/middleware/auth.js';
+import { ActivityLog } from '../src/models/ActivityLog.js';
 import { User } from '../src/models/User.js';
 import { checkSendPreconditions, todayUtcKey } from '../src/services/sendGuards.js';
 
 describe('Phase 1: users, roles & suspension permissions', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(ActivityLog, 'updateMany').mockResolvedValue({});
+    vi.spyOn(User, 'updateMany').mockResolvedValue({});
   });
 
   it('resolves effective roles accurately (ADMIN_EMAILS = super_admin, moderator, user)', () => {

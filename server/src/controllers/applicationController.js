@@ -1,3 +1,4 @@
+import fsPromises from 'node:fs/promises';
 import { env } from '../config/env.js';
 import { AppError } from '../middleware/error.js';
 import { Application } from '../models/Application.js';
@@ -8,6 +9,7 @@ import { generateCoverLetter } from '../services/coverLetter.js';
 import { decryptToken } from '../services/crypto.js';
 import { logActivity } from '../services/activityLog.js';
 import { sendViaGmail } from '../services/gmail.js';
+import { readBufferFromGridFS } from '../services/gridfs.js';
 import {
   checkSendPreconditions,
   getRemainingQuota,
@@ -268,7 +270,7 @@ export async function sendApplication(req, res, next) {
     const resume = await Resume.findOne({
       _id: application.resumeId,
       userId: req.user._id,
-    }).select('+filePath');
+    }).select('+gridFsFileId +filePath');
 
     if (!resume) {
       throw new AppError(
@@ -316,6 +318,10 @@ export async function sendApplication(req, res, next) {
       ? `${baseBody}\n\n---\nSent via CV-Pulse.`
       : baseBody;
 
+    const attachmentBuffer = resume.gridFsFileId
+      ? await readBufferFromGridFS(resume.gridFsFileId)
+      : await fsPromises.readFile(resume.filePath);
+
     let messageId;
     try {
       messageId = await sendViaGmail({
@@ -325,7 +331,7 @@ export async function sendApplication(req, res, next) {
         toEmail: contact.hrEmail,
         subject: lockedApp.subject,
         bodyText: finalBody,
-        attachmentPath: resume.filePath,
+        attachmentBuffer,
         attachmentFilename: resume.filename,
         attachmentMimeType: resume.mimeType,
       });
@@ -376,6 +382,7 @@ export async function sendApplication(req, res, next) {
       type: 'email_sent',
       user: req.user,
       result: 'success',
+      req,
       meta: { companyName: contact.companyName, role: lockedApp.role },
     });
     res.json({ application: updated, quota: quotaAfterReserve });
@@ -388,6 +395,7 @@ export async function sendApplication(req, res, next) {
         type: 'email_failed',
         user: req.user,
         result: 'failed',
+        req,
         meta: { reason: err.code || 'SEND_FAILED' },
       });
     }

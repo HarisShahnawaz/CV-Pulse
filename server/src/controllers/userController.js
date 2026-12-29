@@ -10,6 +10,7 @@ import { ScoreReport } from '../models/ScoreReport.js';
 import { User } from '../models/User.js';
 import { decryptToken } from '../services/crypto.js';
 import { revokeGmailToken } from '../services/gmail.js';
+import { deleteFromGridFS } from '../services/gridfs.js';
 
 export async function deleteMyAccount(req, res, next) {
   try {
@@ -25,8 +26,13 @@ export async function deleteMyAccount(req, res, next) {
       }
     }
 
-    const resumes = await Resume.find({ userId }).select('+filePath');
-    await Promise.all(resumes.map((r) => safeRemoveFile(r.filePath)));
+    const resumes = await Resume.find({ userId }).select('+gridFsFileId +filePath');
+    await Promise.all(
+      resumes.flatMap((r) => [
+        deleteFromGridFS(r.gridFsFileId),
+        safeRemoveFile(r.filePath),
+      ])
+    );
 
     await Promise.all([
       Application.deleteMany({ userId }),
@@ -34,7 +40,7 @@ export async function deleteMyAccount(req, res, next) {
       Resume.deleteMany({ userId }),
       ActivityLog.updateMany(
         { userId },
-        { $unset: { userId: 1 }, $set: { userEmail: '' } }
+        { $unset: { userId: 1, ipAddress: 1, device: 1 }, $set: { userEmail: '' } }
       ),
       Feedback.updateMany(
         { userId },
@@ -50,7 +56,7 @@ export async function deleteMyAccount(req, res, next) {
     res.clearCookie(AUTH_COOKIE_NAME, {
       httpOnly: true,
       secure: env.isProd,
-      sameSite: env.isProd ? 'none' : 'lax',
+      sameSite: 'lax',
       path: '/',
     });
 

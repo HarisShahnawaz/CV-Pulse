@@ -1,8 +1,6 @@
-import crypto from 'node:crypto';
 import fsPromises from 'node:fs/promises';
-import path from 'node:path';
 import { AppError } from '../middleware/error.js';
-import { safeRemoveFile, UPLOADS_DIR, validateMagicBytes } from '../middleware/upload.js';
+import { safeRemoveFile, validateMagicBytesBuffer } from '../middleware/upload.js';
 import { Resume } from '../models/Resume.js';
 import { ScoreReport } from '../models/ScoreReport.js';
 import {
@@ -12,20 +10,27 @@ import {
   generateAtsPdfBuffer,
   rewriteCvWithAI,
 } from '../services/cvFixer.js';
+import {
+  deleteFromGridFS,
+  readBufferFromGridFS,
+  uploadBufferToGridFS,
+} from '../services/gridfs.js';
 import { logActivity } from '../services/activityLog.js';
-import { extractTextFromFile, parseResumeWithAI } from '../services/resumeParser.js';
+import { extractTextFromBuffer, parseResumeWithAI } from '../services/resumeParser.js';
 import { hashProfile, hashText, scoreResume } from '../services/scoring.js';
 
 export async function uploadResume(req, res, next) {
-  const filePath = req.file?.path;
+  let gridFsFileId = null;
   try {
-    if (!req.file) {
+    if (!req.file || !req.file.buffer) {
       throw new AppError(400, 'Please select a PDF or DOCX file to upload.', 'FILE_REQUIRED');
     }
 
-    const validSignature = await validateMagicBytes(filePath, req.file.mimetype);
+    const validSignature = validateMagicBytesBuffer(
+      req.file.buffer,
+      req.file.mimetype
+    );
     if (!validSignature) {
-      await safeRemoveFile(filePath);
       throw new AppError(
         400,
         'File contents do not match a valid PDF or DOCX signature.',
@@ -33,15 +38,25 @@ export async function uploadResume(req, res, next) {
       );
     }
 
-    const rawText = await extractTextFromFile(filePath, req.file.mimetype);
+    const rawText = await extractTextFromBuffer(
+      req.file.buffer,
+      req.file.mimetype
+    );
     const parsed = await parseResumeWithAI(rawText);
+
+    gridFsFileId = await uploadBufferToGridFS({
+      buffer: req.file.buffer,
+      filename: req.file.originalname,
+      mimeType: req.file.mimetype,
+      userId: req.user._id,
+    });
 
     const existingCount = await Resume.countDocuments({ userId: req.user._id });
     const resume = await Resume.create({
       userId: req.user._id,
       filename: req.file.originalname,
       mimeType: req.file.mimetype,
-      filePath,
+      gridFsFileId,
       rawText,
       parsed,
       isPrimary: existingCount === 0,
@@ -56,7 +71,7 @@ export async function uploadResume(req, res, next) {
 
     res.status(201).json({ resume });
   } catch (err) {
-    await safeRemoveFile(filePath);
+    await deleteFromGridFS(gridFsFileId);
     next(err);
   }
 }
@@ -101,17 +116,21 @@ export async function deleteResume(req, res, next) {
     const target = await Resume.findOne({
       _id: req.params.id,
       userId: req.user._id,
-    }).select('+filePath');
+    }).select('+gridFsFileId +filePath');
 
     if (!target) {
       throw new AppError(404, 'Resume not found', 'NOT_FOUND');
     }
 
     const wasPrimary = target.isPrimary;
+    const gridFsFileId = target.gridFsFileId;
     const filePath = target.filePath;
     await target.deleteOne();
     await ScoreReport.deleteMany({ resumeId: target._id, userId: req.user._id });
-    await safeRemoveFile(filePath);
+    await Promise.all([
+      deleteFromGridFS(gridFsFileId),
+      safeRemoveFile(filePath),
+    ]);
 
     let promotedId = null;
     if (wasPrimary) {
@@ -195,7 +214,7 @@ export async function previewFixedCv(req, res, next) {
 }
 
 export async function applyFixedCv(req, res, next) {
-  let savedPdfPath = null;
+  let gridFsFileId = null;
   try {
     const originalResume = await Resume.findOne({
       _id: req.params.id,
@@ -224,17 +243,21 @@ export async function applyFixedCv(req, res, next) {
     });
     const rawText = buildPlainTextCv({ user: req.user, cv: editedCv });
 
-    savedPdfPath = path.join(UPLOADS_DIR, `${crypto.randomUUID()}.pdf`);
-    await fsPromises.writeFile(savedPdfPath, pdfBuffer);
-
     const baseName = originalResume.filename.replace(/\.(pdf|docx)$/i, '');
     const newFilename = `${baseName}-fixed.pdf`;
+
+    gridFsFileId = await uploadBufferToGridFS({
+      buffer: pdfBuffer,
+      filename: newFilename,
+      mimeType: 'application/pdf',
+      userId: req.user._id,
+    });
 
     const newResume = await Resume.create({
       userId: req.user._id,
       filename: newFilename,
       mimeType: 'application/pdf',
-      filePath: savedPdfPath,
+      gridFsFileId,
       rawText,
       parsed: editedCv,
       isPrimary: false,
@@ -266,7 +289,7 @@ export async function applyFixedCv(req, res, next) {
       newReport,
     });
   } catch (err) {
-    await safeRemoveFile(savedPdfPath);
+    await deleteFromGridFS(gridFsFileId);
     next(err);
   }
 }
@@ -276,7 +299,7 @@ export async function downloadResume(req, res, next) {
     const resume = await Resume.findOne({
       _id: req.params.id,
       userId: req.user._id,
-    }).select('+filePath');
+    }).select('+gridFsFileId +filePath');
 
     if (!resume) {
       throw new AppError(404, 'Resume not found', 'NOT_FOUND');
@@ -303,14 +326,21 @@ export async function downloadResume(req, res, next) {
       return res.send(buffer);
     }
 
-    if (resume.mimeType === 'application/pdf' && resume.filePath) {
-      const buffer = await fsPromises.readFile(resume.filePath);
-      res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader(
-        'Content-Disposition',
-        `attachment; filename="${baseName}.pdf"`
-      );
-      return res.send(buffer);
+    if (resume.mimeType === 'application/pdf') {
+      let buffer = null;
+      if (resume.gridFsFileId) {
+        buffer = await readBufferFromGridFS(resume.gridFsFileId);
+      } else if (resume.filePath) {
+        buffer = await fsPromises.readFile(resume.filePath);
+      }
+      if (buffer) {
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename="${baseName}.pdf"`
+        );
+        return res.send(buffer);
+      }
     }
 
     const buffer = await generateAtsPdfBuffer({

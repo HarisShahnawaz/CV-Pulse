@@ -26,9 +26,12 @@ export function getEffectiveRole(user, adminEmailsEnv = env.ADMIN_EMAILS) {
   return 'user';
 }
 
-export function serializeUser(user) {
+export function serializeUser(user, { includeSecurityDevice = false } = {}) {
   if (!user) return null;
   const plain = typeof user.toJSON === 'function' ? user.toJSON() : { ...user };
+  if (!includeSecurityDevice) {
+    delete plain.lastLoginDevice;
+  }
   const effectiveRole = getEffectiveRole(plain);
   return {
     ...plain,

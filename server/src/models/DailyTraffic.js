@@ -17,6 +17,21 @@ const dailyTrafficSchema = new mongoose.Schema({
     default: 0,
     min: 0,
   },
+  deviceCounts: {
+    type: Map,
+    of: Number,
+    default: () => ({}),
+  },
+  osCounts: {
+    type: Map,
+    of: Number,
+    default: () => ({}),
+  },
+  browserCounts: {
+    type: Map,
+    of: Number,
+    default: () => ({}),
+  },
 });
 
 export const DailyTraffic = mongoose.model('DailyTraffic', dailyTrafficSchema);

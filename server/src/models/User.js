@@ -59,6 +59,15 @@ const userSchema = new mongoose.Schema(
       index: true,
     },
     lastActiveAt: { type: Date, default: Date.now },
+    lastLoginDevice: {
+      type: {
+        deviceType: { type: String, enum: ['mobile', 'tablet', 'desktop'] },
+        os: { type: String },
+        browser: { type: String },
+        at: { type: Date },
+      },
+      default: undefined,
+    },
     hiddenContacts: {
       type: [mongoose.Schema.Types.ObjectId],
       ref: 'Contact',

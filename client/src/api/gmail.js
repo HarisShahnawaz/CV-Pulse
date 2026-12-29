@@ -1,8 +1,7 @@
-import { api } from './axios';
+import { api, apiBaseURL } from './axios';
 
 export function getGmailConnectUrl() {
-  const baseURL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-  return `${baseURL}/gmail/connect`;
+  return `${apiBaseURL}/gmail/connect`;
 }
 
 export async function disconnectGmail() {

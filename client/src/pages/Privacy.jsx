@@ -78,11 +78,19 @@ export function Privacy() {
               4. Activity Logs &amp; Anonymous Traffic
             </h2>
             <p>
-              We log security and operational events (logins, CV uploads, scores,
-              emails sent/failed, and admin actions) for up to 90 days, after
-              which they are automatically deleted. Logs never contain CV text,
-              cover letters, tokens, or passwords. Traffic analytics use
-              anonymous daily counts only — we never store IP addresses.
+              We log operational and security events (logins, failed logins, CV
+              uploads, scores, emails sent/failed, and admin actions) for up to
+              90 days, after which they are automatically deleted. Logs never
+              contain CV text, cover letters, tokens, or passwords. For
+              security events only (logins, failed logins, account suspensions,
+              and email sends), we also record your IP address and coarse device
+              information (device type, operating system, and browser — never
+              the full User-Agent string or browser fingerprinting); IP
+              addresses and device details on security logs are visible only to
+              super admins and are automatically deleted after 30 days. Traffic
+              analytics use anonymous daily counts (including aggregate device
+              type, OS, and browser totals not linked to individual users) and
+              never store IP addresses.
             </p>
           </section>
 

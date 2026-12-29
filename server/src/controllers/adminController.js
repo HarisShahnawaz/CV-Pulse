@@ -6,7 +6,7 @@ import { Contact } from '../models/Contact.js';
 import { DailyTraffic } from '../models/DailyTraffic.js';
 import { Feedback } from '../models/Feedback.js';
 import { User } from '../models/User.js';
-import { logActivity } from '../services/activityLog.js';
+import { logActivity, scrubExpiredIps } from '../services/activityLog.js';
 
 function escapeRegex(value) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -241,6 +241,7 @@ export async function deleteAdminContact(req, res, next) {
 
 export async function listAdminUsers(req, res, next) {
   try {
+    await scrubExpiredIps();
     const { q = '', page = 1, limit = 15 } = req.query;
     const filter = {};
     if (q) {
@@ -258,7 +259,7 @@ export async function listAdminUsers(req, res, next) {
     ]);
 
     res.json({
-      users: users.map(serializeUser),
+      users: users.map((u) => serializeUser(u, { includeSecurityDevice: true })),
       total,
       page: safePage,
       limit: safeLimit,
@@ -336,6 +337,7 @@ export async function updateUserStatus(req, res, next) {
     await logActivity({
       type: req.body.status === 'suspended' ? 'admin_suspend_user' : 'admin_restore_user',
       user: req.user,
+      req,
       meta: { targetEmail: target.email },
     });
 
@@ -347,6 +349,7 @@ export async function updateUserStatus(req, res, next) {
 
 export async function listAdminHistory(req, res, next) {
   try {
+    await scrubExpiredIps();
     const { user = '', type = '', from = '', to = '', page = 1, limit = 25 } = req.query;
     const filter = {};
 
@@ -468,7 +471,38 @@ export async function getAdminTraffic(req, res, next) {
       { pageViews: 0, visitors: 0, signups: 0, activeUsers: 0, emailsSent: 0 }
     );
 
-    res.json({ days, totals, series });
+    const deviceCounts = {};
+    const osCounts = {};
+    const browserCounts = {};
+
+    const mergeCounts = (target, source) => {
+      if (!source) return;
+      const entries =
+        source instanceof Map ? source.entries() : Object.entries(source);
+      for (const [key, val] of entries) {
+        target[key] = (target[key] || 0) + Number(val || 0);
+      }
+    };
+
+    for (const doc of trafficDocs) {
+      mergeCounts(deviceCounts, doc.deviceCounts);
+      mergeCounts(osCounts, doc.osCounts);
+      mergeCounts(browserCounts, doc.browserCounts);
+    }
+
+    const toSortedList = (mapObj) =>
+      Object.entries(mapObj)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count);
+
+    res.json({
+      days,
+      totals,
+      series,
+      deviceBreakdown: toSortedList(deviceCounts),
+      osBreakdown: toSortedList(osCounts),
+      browserBreakdown: toSortedList(browserCounts),
+    });
   } catch (err) {
     next(err);
   }

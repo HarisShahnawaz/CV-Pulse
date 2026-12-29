@@ -4,6 +4,7 @@ const NINETY_DAYS_SECONDS = 90 * 24 * 60 * 60;
 
 export const ACTIVITY_TYPES = [
   'login',
+  'login_failed',
   'cv_upload',
   'cv_score',
   'email_sent',
@@ -43,6 +44,19 @@ const activityLogSchema = new mongoose.Schema({
     type: String,
     enum: ['success', 'failed'],
     default: 'success',
+  },
+  ipAddress: {
+    type: String,
+    trim: true,
+    default: undefined,
+  },
+  device: {
+    type: {
+      deviceType: { type: String, enum: ['mobile', 'tablet', 'desktop'] },
+      os: { type: String },
+      browser: { type: String },
+    },
+    default: undefined,
   },
   meta: {
     type: mongoose.Schema.Types.Mixed,
