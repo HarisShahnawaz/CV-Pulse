@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
   --bg: #FAF7F4;
@@ -18,25 +17,6 @@
   --danger: #BE123C;
   --grid-line: rgba(22, 19, 15, 0.04);
   --glow-opacity: 0.08;
-}
-
-.dark {
-  --bg: #0A0A0B;
-  --surface: #131315;
-  --surface-2: #1B1B1E;
-  --border: #2A2A2E;
-  --text: #F5F3F0;
-  --muted: #9A958E;
-  --accent: #FF6B1A;
-  --accent-hover: #FF8340;
-  --accent-soft: rgba(255, 107, 26, 0.12);
-  --accent-text: #FF8340;
-  --on-accent: #0A0A0B;
-  --success: #34D399;
-  --warning: #FBBF24;
-  --danger: #F43F5E;
-  --grid-line: rgba(245, 243, 240, 0.04);
-  --glow-opacity: 0.13;
 }
 
 @theme {
@@ -90,24 +70,12 @@ h4,
   background-size: 36px 36px;
 }
 
-.dark .cvp-primary-glow {
-  box-shadow: 0 8px 30px rgba(255, 107, 26, 0.25);
-}
-
 .cvp-glass {
   background-color: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(22, 19, 15, 0.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.75),
     0 8px 28px rgba(232, 89, 12, 0.06);
-}
-
-.dark .cvp-glass {
-  background-color: rgba(19, 19, 21, 0.92);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 8px 32px rgba(255, 107, 26, 0.1);
 }
 
 @media (min-width: 640px) {
@@ -117,13 +85,8 @@ h4,
     backdrop-filter: blur(24px);
   }
 
-  .dark .cvp-glass {
-    background-color: rgba(255, 255, 255, 0.05);
-  }
-
   @supports not (backdrop-filter: blur(1px)) {
-    .cvp-glass,
-    .dark .cvp-glass {
+    .cvp-glass {
       background-color: var(--surface);
     }
   }

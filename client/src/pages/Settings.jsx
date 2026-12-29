@@ -17,7 +17,6 @@ import {
   Card,
   Chip,
   Input,
-  ThemeToggle,
 } from '../components/ui';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
@@ -210,15 +209,6 @@ export function Settings() {
       <Card className="p-5 sm:p-6 space-y-4">
         <h2 className="text-base font-semibold text-text">Preferences</h2>
         <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-sm font-medium text-text">Appearance</p>
-            <p className="text-xs text-muted">
-              Switch between dark and light theme.
-            </p>
-          </div>
-          <ThemeToggle />
-        </div>
-        <div className="pt-3 border-t border-border flex items-center justify-between gap-4">
           <div>
             <p className="text-sm font-medium text-text">
               Default &ldquo;Sent via CV-Pulse.&rdquo; footer

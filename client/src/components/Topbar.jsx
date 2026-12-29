@@ -14,7 +14,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '../lib/cn';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
-import { Avatar, Chip, ThemeToggle } from './ui';
+import { Avatar, Chip } from './ui';
 
 export function Topbar() {
   const user = useAuthStore((s) => s.user);
@@ -112,8 +112,6 @@ export function Topbar() {
               <span>{gmailConnected ? 'Gmail connected' : 'Connect Gmail'}</span>
             </Chip>
           </Link>
-
-          <ThemeToggle />
 
           <div className="relative" ref={menuRef}>
             <button

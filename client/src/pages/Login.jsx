@@ -5,7 +5,7 @@ import { AsciiScanner } from '../components/effects/AsciiScanner';
 import { VenomButton } from '../components/effects/VenomButton';
 import { HeroBackground } from '../components/HeroBackground';
 import { HeroVisual } from '../components/HeroVisual';
-import { Chip, GlassCard, Highlight, ThemeToggle } from '../components/ui';
+import { Chip, GlassCard, Highlight } from '../components/ui';
 import { useAuthStore } from '../store/authStore';
 
 const STATS_STRIP = [
@@ -52,7 +52,6 @@ export function Login() {
             CV-Pulse
           </span>
         </Link>
-        <ThemeToggle />
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 flex items-center">

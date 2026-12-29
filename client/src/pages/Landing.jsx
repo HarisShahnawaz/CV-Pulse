@@ -19,7 +19,6 @@ import {
   Chip,
   Highlight,
   Skeleton,
-  ThemeToggle,
 } from '../components/ui';
 import { useAuthStore } from '../store/authStore';
 
@@ -147,7 +146,6 @@ export function Landing() {
           </nav>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <ThemeToggle />
             {user ? (
               <Button as={Link} to="/dashboard" variant="primary" size="sm">
                 Go to Dashboard

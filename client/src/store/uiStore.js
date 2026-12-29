@@ -1,33 +1,11 @@
 import { toast } from 'sonner';
 import { create } from 'zustand';
 
-function getInitialDarkMode() {
-  if (typeof window === 'undefined') return true;
-  let saved;
-  try {
-    saved = window.localStorage.getItem('cvp_theme');
-  } catch {
-    saved = null;
-  }
-
-  let isDark = true;
-  if (saved === 'light') {
-    isDark = false;
-  } else if (saved === 'dark') {
-    isDark = true;
-  } else if (
-    window.matchMedia &&
-    window.matchMedia('(prefers-color-scheme: light)').matches
-  ) {
-    isDark = false;
-  }
-
-  document.documentElement.classList.toggle('dark', isDark);
-  return isDark;
+if (typeof document !== 'undefined') {
+  document.documentElement.classList.remove('dark');
 }
 
 export const useUiStore = create((set) => ({
-  darkMode: getInitialDarkMode(),
   sidebarOpen: false,
   sidebarCollapsed: false,
   searchQuery: '',
@@ -36,20 +14,6 @@ export const useUiStore = create((set) => ({
   composeQueue: [],
   composeIndex: 0,
   isComposeOpen: false,
-
-  toggleDarkMode: () =>
-    set((state) => {
-      const next = !state.darkMode;
-      if (typeof window !== 'undefined') {
-        try {
-          window.localStorage.setItem('cvp_theme', next ? 'dark' : 'light');
-        } catch {
-          // Ignore storage errors in restricted environments
-        }
-        document.documentElement.classList.toggle('dark', next);
-      }
-      return { darkMode: next };
-    }),
 
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
   toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),

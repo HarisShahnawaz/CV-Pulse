@@ -1,15 +1,12 @@
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   Building2,
   FileEdit,
   FileText,
   LayoutDashboard,
-  Pencil,
   Send,
   ShieldCheck,
 } from 'lucide-react';
-import { motion } from 'motion/react';
-import { listApplications } from '../api/applications';
 import { cn } from '../lib/cn';
 import { useAuthStore } from '../store/authStore';
 import { useUiStore } from '../store/uiStore';
@@ -24,42 +21,10 @@ const MOBILE_TABS = [
 
 export function MobileNav() {
   const { pathname } = useLocation();
-  const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const counts = useUiStore((s) => s.counts);
-  const addToast = useUiStore((s) => s.addToast);
-  const openComposer = useUiStore((s) => s.openComposer);
-
-  async function handleFabClick() {
-    try {
-      const drafts = await listApplications('draft');
-      if (drafts.length > 0) {
-        openComposer(drafts);
-        return;
-      }
-      addToast({
-        type: 'info',
-        message: 'Pick a company in the HR Directory to start a draft.',
-      });
-      navigate('/directory');
-    } catch {
-      navigate('/directory');
-    }
-  }
 
   return (
-    <>
-      <motion.button
-        type="button"
-        onClick={handleFabClick}
-        whileTap={{ scale: 0.95 }}
-        className="sm:hidden fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 min-h-12 px-4 rounded-full bg-linear-to-b from-accent-hover to-accent text-on-accent font-semibold text-sm inline-flex items-center gap-2 cvp-primary-glow cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-        aria-label="Compose cover letter"
-      >
-        <Pencil className="w-4 h-4" aria-hidden="true" />
-        <span>Compose</span>
-      </motion.button>
-
       <nav
         aria-label="Mobile navigation"
         className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-surface/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)]"
@@ -103,6 +68,5 @@ export function MobileNav() {
           })}
         </div>
       </nav>
-    </>
   );
 }

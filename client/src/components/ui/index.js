@@ -9,5 +9,4 @@ export { Input, Select, Textarea } from './Input';
 export { Modal } from './Modal';
 export { ScoreRing } from './ScoreRing';
 export { Skeleton, SkeletonRow } from './Skeleton';
-export { ThemeToggle } from './ThemeToggle';
 export { AppToaster } from './Toaster';

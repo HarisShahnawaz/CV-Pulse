@@ -24,7 +24,7 @@ export function BackgroundDepth() {
       </picture>
 
       {/* Light-theme pale warm wash so app pages stay crisp */}
-      <div className="dark:hidden absolute inset-0 bg-bg/85" />
+      <div className="absolute inset-0 bg-bg/85" />
 
       {/* Subtle grain */}
       <div

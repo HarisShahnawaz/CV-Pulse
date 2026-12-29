@@ -102,22 +102,9 @@ export function HeroBackground() {
         )}
       </motion.div>
 
-      {/* Dark theme gradient & warm accent soft-light tint */}
-      <div
-        className="hidden dark:block absolute inset-0"
-        style={{
-          background:
-            'linear-gradient(to right, rgba(10, 10, 11, 0.92), rgba(10, 10, 11, 0.55), rgba(10, 10, 11, 0.85))',
-        }}
-      />
-      <div
-        className="hidden dark:block absolute inset-0 bg-accent/15"
-        style={{ mixBlendMode: 'soft-light' }}
-      />
-
       {/* Light theme pale warm overlay */}
       <div
-        className="dark:hidden absolute inset-0"
+        className="absolute inset-0"
         style={{
           background:
             'linear-gradient(to right, rgba(250, 247, 244, 0.92), rgba(243, 238, 233, 0.82), rgba(250, 247, 244, 0.92))',

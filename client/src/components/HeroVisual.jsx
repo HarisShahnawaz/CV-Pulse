@@ -164,7 +164,7 @@ export function HeroVisual({ compact = false, className }) {
                   }
             }
             className={cn(
-              'absolute px-3 py-1 rounded-full text-xs font-medium bg-white/75 dark:bg-white/8 backdrop-blur-md border border-border dark:border-white/15 text-text shadow-sm',
+              'absolute px-3 py-1 rounded-full text-xs font-medium bg-white/75 backdrop-blur-md border border-border text-text shadow-sm',
               chip.pos
             )}
           >

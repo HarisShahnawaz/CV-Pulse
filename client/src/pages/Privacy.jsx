@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
-import { Button, Card, Chip, ThemeToggle } from '../components/ui';
+import { Button, Card, Chip } from '../components/ui';
 
 export function Privacy() {
   return (
@@ -11,7 +11,6 @@ export function Privacy() {
             CV-Pulse
           </Link>
           <div className="flex items-center gap-2">
-            <ThemeToggle />
             <Button as={Link} to="/" variant="secondary" size="sm" leftIcon={ArrowLeft}>
               Home
             </Button>

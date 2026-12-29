@@ -1,15 +1,15 @@
 export function readThemeColors() {
   if (typeof window === 'undefined') {
     return {
-      bg: '#0A0A0B',
-      surface: '#131315',
-      surface2: '#1B1B1E',
-      border: '#2A2A2E',
-      text: '#F5F3F0',
-      muted: '#9A958E',
-      accent: '#FF6B1A',
-      accentHover: '#FF8340',
-      accentSoft: 'rgba(255, 107, 26, 0.12)',
+      bg: '#FAF7F4',
+      surface: '#FFFFFF',
+      surface2: '#F3EEE9',
+      border: '#E6DDD5',
+      text: '#16130F',
+      muted: '#6B645C',
+      accent: '#E8590C',
+      accentHover: '#C2410C',
+      accentSoft: 'rgba(232, 89, 12, 0.12)',
     };
   }
   const styles = getComputedStyle(document.documentElement);

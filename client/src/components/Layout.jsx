@@ -42,7 +42,7 @@ export function Layout() {
       <div className="flex flex-1 min-h-0">
         <Sidebar />
         <main className="flex-1 min-w-0">
-          <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 pb-28 sm:pb-10">
+          <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:pb-10">
             <AnimatePresence mode="wait">
               <motion.div
                 key={pathname}
