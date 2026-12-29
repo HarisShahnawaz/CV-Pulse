@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://cv-pulse-vpio.onrender.com"
+      "destination": "https://cv-pulse-vpio.onrender.com/api/$1"
     },
     {
       "source": "/(.*)",
