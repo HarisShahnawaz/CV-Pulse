@@ -20,21 +20,16 @@ CV-Pulse solves this in one clean, light-themed workspace.
 
 ---
 
-## Screenshots & Featured Images
+## Screenshots
 
-### Dashboard — Score Ring, Top 3 Fixes & Fix My CV
+### Home Page — Hero, Live ASCII Scan & 3D Sample CV Card
+![CV-Pulse Home Page](docs/screenshots/Home.jpg)
+
+### Dashboard — 1–100 Score Ring, Top 3 Fixes & Fix My CV
 ![CV-Pulse Dashboard](docs/screenshots/dashboard.jpg)
 
-### Home Page — Hero & Visual Backdrop
-![CV-Pulse Hero Backdrop](client/public/images/bg-hero.webp)
-
-> **Note:** Add a full-page screenshot of the live Home Hero at `docs/screenshots/home.png` and embed it with `![CV-Pulse Home Page](docs/screenshots/home.png)` if desired.
-
-### Featured Sections
-
-| Before / After Sample CV Comparison | 3D Roles Skill Matrix Gallery | Fix My CV (Truthful AI Rewriter) |
-| --- | --- | --- |
-| ![Before After CV Slider](docs/screenshots/feature-before-after.jpg) | ![Roles We Score For](docs/screenshots/feature-roles.jpg) | ![Fix My CV Modal](docs/screenshots/feature-fix-cv.jpg) |
+### Profile — Particle Avatar, Target Role & Preferred Cities
+![CV-Pulse Profile Page](docs/screenshots/profile.png)
 
 ---
 
