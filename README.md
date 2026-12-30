@@ -1,203 +1,357 @@
-# CV-Pulse
+# 📄 CV-Pulse — Job Application Web Application
+
+![CV-Pulse Banner](docs/screenshots/Home.jpg)
+
+> A full-stack web application that helps Pakistani freshers and tech job seekers score, improve and send their CVs, built with React, Node.js, Express and MongoDB.
+
+🔗 **Live Demo:** [https://cv-pulse-online.vercel.app](https://cv-pulse-online.vercel.app)
+
+---
+
+## 📋 Table of Contents
+
+- [About the Project](#-about-the-project)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Getting Started](#-getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Environment Variables](#environment-variables)
+  - [Running the App](#running-the-app)
+- [Deployment](#-deployment)
+- [Project Structure](#-project-structure)
+- [Screenshots](#-screenshots)
+- [API Endpoints](#-api-endpoints)
+- [Testing](#-testing)
+- [Contributing](#-contributing)
+- [Contact](#-contact)
+
+---
+
+## 📖 About the Project
 
 **Score your CV. Apply in one click.**
 
-CV-Pulse is a full-stack, Gmail-style job application workspace built for Pakistani freshers and experienced tech job seekers. Users sign in with Google, upload their PDF or DOCX CV, receive a hybrid deterministic + AI readiness score (`1–100`), improve weak areas with **Fix My CV** (generating a clean single-column ATS PDF & DOCX), browse a moderated directory of HR contacts, generate CV-grounded cover letters, and send applications directly from their own Gmail inbox with their CV attached.
-
-> **Live Demo:** [https://cv-pulse-online.vercel.app](https://cv-pulse-online.vercel.app)
-> ![CV-Pulse Home Page](docs/screenshots/Home.jpg)
-
+Fresh graduates in Pakistan often send the same CV to dozens of software houses without knowing why they never hear back. CV-Pulse lets them sign in with Google, upload a CV, get a readiness score from 1 to 100, fix weak areas, find HR contacts, generate a cover letter from their own CV, and send the application from their own Gmail account.
 
 ---
 
-## Problem Statement
+## ✨ Features
 
-Fresh graduates and developers in Pakistan often send the same generic CV to dozens of software houses without knowing why they never hear back:
-- Missing target-role keywords or buried Final-Year Project (FYP) links.
-- Unclear CGPA/marks presentation or weak ATS formatting.
-- Copy-pasted cover letters that sound robotic or invent claims not on the CV.
-- Applying from third-party forms where replies get lost instead of landing in their own Gmail inbox.
-
-CV-Pulse solves this in one clean, light-themed workspace.
-
----
-
-## Screenshots
-
-### Home Page — Hero, Live ASCII Scan & 3D Sample CV Card
-![CV-Pulse Home Page](docs/screenshots/Home.jpg)
-
-### Dashboard — 1–100 Score Ring, Top 3 Fixes & Fix My CV
-![CV-Pulse Dashboard](docs/screenshots/dashboard.jpg)
-
-### Profile — Particle Avatar, Target Role & Preferred Cities
-![CV-Pulse Profile Page](docs/screenshots/profile.png)
-
----
-
-## Key Features
-
-### 1. Hybrid 1–100 CV Scoring Rubric
-Instead of letting an LLM invent an arbitrary number, CV-Pulse combines deterministic code checks with Zod-validated AI feedback and caches results by `(resumeId, targetRole, textHash, profileHash)`:
+### User Features
+- 🔐 Google sign-in (OAuth 2.0)
+- 📤 PDF and DOCX CV upload with AI parsing
+- 👤 Profile with target role, preferred cities, education and skills
+- 📱 Responsive design for desktop and mobile
+- 📊 **CV Score (1–100):**
 
 | Category | Max | How It Is Computed |
-| --- | --- | --- |
-| **Education & marks** | `15` | Deterministic code: normalizes CGPA (`4.0` / `5.0`) or percentage (`100`) + degree relevance bonus |
-| **Skills match for target role** | `25` | Deterministic code: matches parsed CV + profile skills against `server/src/data/roleSkills.json` (core, supporting & aliases) |
-| **Projects** | `20` | AI judgement: real-world relevance, technical depth, live demos/GitHub links, measurable impact |
-| **Experience / internships** | `15` | Hybrid: deterministic years/project baseline + AI relevance evaluation (freshers aren't penalized heavily for 0 job years) |
-| **Resume quality & ATS format** | `15` | AI judgement: clarity, section structure, action verbs, quantified results, length |
-| **Presentation & links** | `10` | Hybrid: deterministic GitHub/LinkedIn/portfolio detection + AI readability check |
+|---|---|---|
+| Education & marks | 15 | Code: normalised CGPA or percentage, plus degree relevance |
+| Skills match for target role | 25 | Code: CV and profile skills against `roleSkills.json` |
+| Projects | 20 | AI: relevance, technical depth, links and impact |
+| Experience / internships | 15 | Code baseline plus AI evaluation |
+| Resume quality & ATS format | 15 | AI: clarity, structure, action verbs and length |
+| Presentation & links | 10 | Code link detection plus AI readability check |
 
-### 2. Fix My CV (Side-by-Side Editor + ATS PDF/DOCX Export)
-- Asks optional, skippable questions for missing project metrics, internships, GitHub, LinkedIn, and portfolio links.
-- Suggests missing role skills as `"Do you know this?"` toggles — never adding skills unless explicitly confirmed.
-- Rewrites summary and bullet points with action verbs and runs a **deterministic factuality guard** rejecting invented companies, unconfirmed skills, or invented numbers.
-- Saves the improved CV as a **new** `Resume` in MongoDB GridFS (without overwriting the original), re-scores it with the same rubric, and exports single-column ATS **PDF** (`pdfkit`) and **DOCX** (`docx`).
+- 🛠️ **Fix My CV:**
+  - ❓ Optional questions for missing details
+  - ✏️ Side-by-side before and after editor
+  - ✅ Suggested skills are added only if you confirm them
+  - 🛡️ Factuality guard rejects invented companies, unconfirmed skills and numbers
+  - 📥 ATS-friendly single-column PDF and DOCX export
+  - 🗂️ Saved as a new CV, so the original stays unchanged
+- 🏢 **HR Directory:**
+  - 🔍 Filter by city, role and keyword, with pagination
+  - 📋 Paste a job post to extract contact details, with no guessed emails
+  - 🚩 Report a contact to hide it and flag it for review
+- ✉️ **Cover Letters and Gmail Sending:**
+  - 📝 150–220 word letters based only on your CV and profile
+  - 🎚️ Professional, concise or enthusiastic tone
+  - 👆 Nothing is sent until you click **Send**
+  - ⏱️ 15 emails per day and a 30-day cooldown per HR email
+  - 🌐 DNS check on the recipient's domain
 
-### 3. Verified HR Directory & Job-Post Extractor
-- User-submitted contacts require a public `sourceUrl` and start as `pending` until approved by a moderator/admin.
-- **Paste a Job Post**: AI extracts company, city, role, requirements, and HR email *only* if the exact email appears in the pasted text (no guessing).
-- Per-user **Report** hides a contact only for that user and flags it for admin review; only admins/moderators can globally `opt_out` a contact.
-- Server-side pagination (`page`, `limit`) with city, role tag, and keyword filters.
-
-### 4. Grounded Cover Letters & Gmail Sending
-- Drafts 150–220 word cover letters strictly from CV/profile facts with tone options (`professional`, `concise`, `enthusiastic`).
-- Gmail-style bottom-right composer (full-screen sheet on mobile) with explicit **Send** click required for every email.
-- Built-in safeguards: `15/day` atomic quota reservation (released on failure), `30-day` cooldown per HR email, unique `(userId, contactId, role)` index, DNS MX/A/AAAA validation (`8.8.8.8` / `1.1.1.1`), and bounce status detection.
-
-### 5. Admin Dashboard (`/admin`)
-- **Role-based access**: `super_admin` (via `ADMIN_EMAILS`), `moderator` (Contacts & Feedback only), and `user`. Suspended users are blocked on the server (`403 ACCOUNT_SUSPENDED`).
-- **Contacts Moderation**: Review `Pending` contacts (with automated email/MX/website `checkResult` badges and bulk approve), handle `Reported` contacts, edit/delete `All Contacts`, and import CSVs.
-- **Users Management**: Search/paginate users, change roles, and suspend/restore accounts.
-- **History (Audit Log)**: 90-day TTL logs for logins, failed logins, CV uploads/scores, emails sent/failed, and admin actions. IP addresses and coarse device info (`deviceType`, `os`, `browser`) are recorded **only** on security events for super admins and automatically deleted after 30 days.
-- **Traffic & Feedback**: Anonymous daily page views, visitors, signups, active users, emails sent, and device/OS/browser charts (7 & 30 days, zero IP storage), plus user feedback ratings/resolution.
+### Admin Dashboard Features
+- 🔑 **Roles:** super admin, moderator and user
+- 🏢 **Contacts Moderation:** approve pending contacts, handle reports, edit, delete and import CSV
+- 👥 **User Management:** search users, change roles, suspend and restore accounts
+- 📝 **History:** logins, CV uploads and scores, emails and admin actions, kept for 90 days
+- 📈 **Traffic:** anonymous page views, visitors, signups and device charts for 7 and 30 days
+- 💬 **Feedback:** read and resolve user ratings and messages
 
 ---
 
-## Architecture
+## 🧰 Tech Stack
+
+### Frontend
+| Technology | Purpose |
+|---|---|
+| [React 19](https://react.dev/) | UI library |
+| [Vite](https://vitejs.dev/) | Build tool and dev server |
+| [Tailwind CSS v4](https://tailwindcss.com/) | Utility-first styling |
+| [React Router](https://reactrouter.com/) | Client-side routing |
+| [Zustand](https://zustand-demo.pmnd.rs/) | State management |
+| [Axios](https://axios-http.com/) | HTTP client |
+| [Motion](https://motion.dev/) | Animations |
+
+### Backend
+| Technology | Purpose |
+|---|---|
+| [Node.js](https://nodejs.org/) | JavaScript runtime |
+| [Express.js](https://expressjs.com/) | REST API framework |
+| [MongoDB](https://www.mongodb.com/) + GridFS | Database and CV file storage |
+| [Mongoose](https://mongoosejs.com/) | MongoDB ODM |
+| [JWT](https://jwt.io/) | Session tokens in `httpOnly` cookies |
+| [Zod](https://zod.dev/) | Validation |
+| Gmail API | Sending applications |
+| Gemini / Groq | AI parsing, scoring and writing |
+| pdf-parse, mammoth | Reading PDF and DOCX files |
+| pdfkit, docx | Generating PDF and DOCX files |
+
+### Security
+- 🔒 Gmail refresh tokens encrypted with AES-256-GCM
+- 🧾 File type checks on uploads
+- 🚦 Rate limiting, Helmet and CORS
+- 🗑️ Users can delete their account and data
+
+### Architecture
 
 ```mermaid
 flowchart LR
-  Browser["Browser (React 19 + Vite + Tailwind v4)"] -->|"/api/* rewrite (first-party cookies)"| Vercel["Vercel Hosting"]
-  Vercel -->|"Proxy /api/*"| API["Express API (Render / Node 24)"]
-  API --> Auth["Google OAuth 2.0 (openid email profile)"]
-  API --> Parser["pdf-parse / mammoth + Magic-Byte Check"]
-  API --> Scoring["Hybrid Scorer + Fix My CV (pdfkit / docx)"]
-  API --> AI["AI Wrapper (Gemini / Groq + Zod)"]
+  Browser["Browser (React)"] -->|"/api/*"| Vercel["Vercel"]
+  Vercel -->|"Proxy"| API["Express API (Render)"]
+  API --> Auth["Google OAuth"]
+  API --> AI["Gemini / Groq"]
   API --> DB[("MongoDB Atlas + GridFS")]
-  API --> Gmail["Gmail API (gmail.send + MIME Attachment)"]
-  API --> Crypto["AES-256-GCM Token Encryption"]
+  API --> Gmail["Gmail API"]
 ```
 
 ---
 
-## Tech Stack
+## 🚀 Getting Started
 
-- **Frontend:** React 19, Vite 8, Tailwind CSS v4, React Router 7, Zustand, Axios, Motion, OGL, Lucide Icons, Sonner
-- **Backend:** Node.js (ESM), Express 4, Mongoose 8, MongoDB GridFS, Zod, Multer (memory storage), `pdf-parse`, `mammoth`, `pdfkit`, `docx`, `googleapis`, Helmet, CORS, `express-rate-limit`
-- **AI Providers:** Pluggable wrapper (`server/src/services/ai.js`) supporting **Gemini** (`gemini-2.5-flash`) and **Groq** (`llama-3.3-70b-versatile`) with retry backoff and Zod JSON schema validation
-- **Security:** `httpOnly` `sameSite: 'lax'` JWT cookies, OAuth `state` verification, AES-256-GCM encrypted Gmail refresh tokens, file magic-byte checks (`%PDF-` / `PK\x03\x04`), proxy-aware IP extraction for security events, and full account/data deletion (`DELETE /api/users/me`)
+### Prerequisites
 
----
+- [Node.js](https://nodejs.org/) 20+
+- [npm](https://www.npmjs.com/)
+- [MongoDB Atlas](https://www.mongodb.com/atlas) cluster or local MongoDB
+- Google Cloud project with an OAuth 2.0 Client ID and the Gmail API enabled
 
-## Project Structure
+### Installation
 
-```text
-CV-Pulse/
-├── client/                  # Vite + React 19 + Tailwind v4 frontend (Vercel)
-│   ├── public/images/       # Hero background WebP images & texture
-│   ├── src/
-│   │   ├── api/             # Axios instance & endpoint helpers (/api in prod)
-│   │   ├── components/      # Layout, Topbar, Sidebar, MobileNav, ComposeModal, FixCvModal, ui/, effects/
-│   │   ├── pages/           # Landing, Dashboard, Profile, MyCVs, Directory, Drafts, Sent, Settings, Admin, Privacy
-│   │   └── store/           # authStore & uiStore (Zustand)
-│   └── vercel.json          # /api/* proxy rewrite to Render + SPA fallback
-├── server/                  # Express + Mongoose + GridFS backend (Render)
-│   ├── src/
-│   │   ├── config/          # Zod env validation & MongoDB connection
-│   │   ├── controllers/     # Auth, Profile, Resume, Score, Contact, Application, Gmail, Admin, User
-│   │   ├── data/            # roleSkills.json (10 roles + skill aliases)
-│   │   ├── middleware/      # JWT auth, RBAC admin guards, Multer upload, Zod validate, rate limiters
-│   │   ├── models/          # User, Resume, ScoreReport, Contact, Application, ActivityLog, DailyTraffic, Feedback
-│   │   ├── routes/          # Express route definitions
-│   │   ├── scripts/         # Dev contact seed, pending migration, CSV checker/importer
-│   │   ├── services/        # ai.js, resumeParser.js, scoring.js, cvFixer.js, coverLetter.js, jobExtractor.js, gmail.js, gridfs.js, sendGuards.js, activityLog.js, crypto.js
-│   │   └── utils/           # csv.js, userAgent.js
-│   └── tests/               # Vitest unit test suites
-├── docs/
-│   ├── API.md               # Endpoint reference
-│   └── screenshots/         # Dashboard & feature screenshots
-├── docker-compose.yml       # Local multi-container setup
-├── render.yaml              # Render backend blueprint
-└── .github/workflows/ci.yml # GitHub Actions CI (client lint/build + server tests)
-```
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/HarisShahnawaz/CV-Pulse.git
+   cd CV-Pulse
+   ```
 
----
+2. **Install frontend dependencies**
+   ```bash
+   cd client
+   npm install
+   ```
 
-## Local Setup
+3. **Install backend dependencies**
+   ```bash
+   cd ../server
+   npm install
+   ```
 
-### 1. Prerequisites
-- Node.js 20+ (tested on Node 24)
-- MongoDB Atlas URI (or local MongoDB)
-- Google Cloud Project with **OAuth 2.0 Client ID** and **Gmail API** enabled
+### Environment Variables
 
-### 2. Environment Variables
-
-Copy the example files and fill in your credentials:
+From the project root, copy the example files:
 
 ```bash
 cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
 
-Generate a 32-byte base64 key for `TOKEN_ENCRYPTION_KEY`:
+Fill in `server/.env`:
+
+```env
+# Server
+NODE_ENV=development
+PORT=5000
+CLIENT_URL=http://localhost:5173
+
+# Database
+MONGO_URI=your_mongodb_connection_string
+
+# Security
+JWT_SECRET=your_jwt_secret
+TOKEN_ENCRYPTION_KEY=your_32_byte_base64_key
+
+# Google
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=http://localhost:5000/api/auth/google/callback
+GMAIL_REDIRECT_URI=http://localhost:5000/api/gmail/callback
+
+# AI (gemini or groq)
+AI_PROVIDER=gemini
+GEMINI_API_KEY=your_gemini_key
+GROQ_API_KEY=your_groq_key
+
+# App
+DAILY_SEND_LIMIT=15
+ADMIN_EMAILS=your_admin_email
+```
+
+Generate `TOKEN_ENCRYPTION_KEY` with:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-In **Google Cloud Console**, add both Authorized Redirect URIs for local dev:
-- `http://localhost:5000/api/auth/google/callback`
-- `http://localhost:5000/api/gmail/callback`
+In Google Cloud Console, add both redirect URIs shown above.
 
-### 3. Install & Run
+### Running the App
 
+**Start the backend server:**
 ```bash
-# Server
 cd server
-npm install
-npm run seed:contacts   # Optional: seeds @example.com dev sample contacts
-npm run dev
-
-# Client (in a new terminal)
-cd client
-npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+**Start the frontend (in a new terminal):**
+```bash
+cd client
+npm run dev
+```
+
+The app will be available at **http://localhost:5173**
 
 ---
 
-## Deployment (Vercel + Render + MongoDB Atlas)
+## ☁️ Deployment
 
-- **Backend (Render):** Root Directory `server`, Build `npm install`, Start `npm start`, Health Check `/api/health`. Set `CLIENT_URL`, `GOOGLE_REDIRECT_URI`, and `GMAIL_REDIRECT_URI` to your `https://<app>.vercel.app` domain.
-- **Frontend (Vercel):** Root Directory `client`, Build `npm run build`, Output `dist`. `client/vercel.json` proxies `/api/*` to Render so `httpOnly` auth cookies remain first-party.
+| Part | Platform | Settings |
+|---|---|---|
+| Frontend | Vercel | Root `client`, build `npm run build`, output `dist` |
+| Backend | Render | Root `server`, build `npm install`, start `npm start`, health check `/api/health` |
+| Database | MongoDB Atlas | Set `MONGO_URI` on Render |
+
+On Render, set `CLIENT_URL` to your Vercel address, and point `GOOGLE_REDIRECT_URI` and `GMAIL_REDIRECT_URI` to that same domain. `client/vercel.json` forwards `/api/*` to Render.
 
 ---
 
-## Testing & CI
+## 📁 Project Structure
+
+```text
+CV-Pulse/
+├── client/                  # React frontend
+│   ├── public/images/
+│   └── src/
+│       ├── api/             # API call functions
+│       ├── components/      # Reusable UI components
+│       ├── pages/           # Route-level pages
+│       └── store/           # Zustand stores
+├── server/                  # Node.js backend
+│   ├── src/
+│   │   ├── config/          # Env and database config
+│   │   ├── controllers/     # Route handlers
+│   │   ├── data/            # Role skills
+│   │   ├── middleware/      # Auth, admin roles, uploads, rate limits
+│   │   ├── models/          # Mongoose schemas
+│   │   ├── routes/          # Express routes
+│   │   ├── scripts/         # Seed and import scripts
+│   │   ├── services/        # AI, scoring, CV fixer, Gmail, storage
+│   │   └── utils/
+│   └── tests/               # Vitest tests
+├── docs/                    # API reference and screenshots
+├── docker-compose.yml
+├── render.yaml
+└── README.md
+```
+
+---
+
+## 📸 Screenshots
+
+| Home Page | Dashboard | Profile |
+|---|---|---|
+| ![Home](docs/screenshots/Home.jpg) | ![Dashboard](docs/screenshots/dashboard.jpg) | ![Profile](docs/screenshots/profile.png) |
+
+---
+
+## 🔌 API Endpoints
+
+The main endpoints are listed below. See [docs/API.md](docs/API.md) for the full reference.
+
+### Authentication
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/google` | Start Google sign-in |
+| GET | `/api/auth/google/callback` | Complete sign-in |
+| GET | `/api/auth/me` | Get the logged-in user |
+| POST | `/api/auth/logout` | Log out |
+
+### Profile and CVs
+| Method | Endpoint | Description |
+|---|---|---|
+| PUT | `/api/profile` | Update profile |
+| GET | `/api/resumes` | List CVs |
+| POST | `/api/resumes` | Upload a CV |
+| PATCH | `/api/resumes/:id/primary` | Set primary CV |
+| DELETE | `/api/resumes/:id` | Delete a CV |
+| GET | `/api/scores/latest` | Get latest score |
+| POST | `/api/scores/:resumeId` | Score a CV |
+
+### HR Directory
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/contacts` | List contacts |
+| POST | `/api/contacts` | Submit a contact |
+| POST | `/api/contacts/extract-job` | Extract details from a job post |
+
+### Applications and Gmail
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/applications` | List applications |
+| POST | `/api/applications/draft` | Create a cover letter draft |
+| POST | `/api/applications/:id/regenerate` | Regenerate the letter |
+| PUT | `/api/applications/:id` | Edit a draft |
+| POST | `/api/applications/:id/send` | Send the application |
+| DELETE | `/api/applications/:id` | Delete a draft |
+| GET | `/api/gmail/connect` | Connect Gmail |
+| POST | `/api/gmail/disconnect` | Disconnect Gmail |
+| DELETE | `/api/users/me` | Delete account and data |
+
+---
+
+## 🧪 Testing
 
 ```bash
-# Server unit tests (Vitest: 9 files, 64 tests)
+# Server unit tests
 npm --prefix server test
 
-# Client lint & production build
+# Client lint and production build
 npm --prefix client run lint
 npm --prefix client run build
 ```
 
 ---
 
-Built by **Haris-Shahnawaz**
+## 🤝 Contributing
+
+Contributions are welcome!
+
+1. Fork the repository
+2. Create a branch: `git checkout -b feature/your-feature-name`
+3. Commit your changes: `git commit -m "Add your feature"`
+4. Push the branch: `git push origin feature/your-feature-name`
+5. Open a Pull Request
+
+---
+
+## 📬 Contact
+
+**Haris Shahnawaz**
+
+- GitHub: [HarisShahnawaz](https://github.com/HarisShahnawaz)
+- Email: harisshahnawaz97@gmail.com
+
+---
+
+<p align="center">Made with ❤️ by Haris Shahnawaz</p>
