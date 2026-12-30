@@ -5,6 +5,8 @@
 CV-Pulse is a full-stack, Gmail-style job application workspace built for Pakistani freshers and experienced tech job seekers. Users sign in with Google, upload their PDF or DOCX CV, receive a hybrid deterministic + AI readiness score (`1–100`), improve weak areas with **Fix My CV** (generating a clean single-column ATS PDF & DOCX), browse a moderated directory of HR contacts, generate CV-grounded cover letters, and send applications directly from their own Gmail inbox with their CV attached.
 
 > **Live Demo:** [https://cv-pulse-online.vercel.app](https://cv-pulse-online.vercel.app)
+> ![CV-Pulse Home Page](docs/screenshots/Home.jpg)
+
 
 ---
 
